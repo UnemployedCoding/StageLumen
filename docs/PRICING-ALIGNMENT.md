@@ -3,13 +3,15 @@
 The owner selected v4.5 Fast. Matching these allowances with v4.6 Ultra would
 make the Enterprise offer loss-making at full use.
 
-| New plan | Monthly AUD | Credits |
+| New plan | Monthly AUD | Renders |
 | --- | ---: | ---: |
-| Basic | 29 | 60 |
+| Basic | 39 | 60 |
 | Pro | 99 | 200 |
 | Enterprise | 299 | 900 |
 
 Source: https://stylesmarter.com.au/plans (checked 30 November 2026).
+Basic was subsequently increased to A$39 to give Pro a lower per-render price.
+Existing A$29 Basic subscriptions retain their purchased offer.
 Original StageLumen descriptions; features list only implemented capabilities.
 No recurring free allowance, yearly billing, text editing or twilight processing
 is advertised before those capabilities are implemented.
