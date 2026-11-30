@@ -47,6 +47,8 @@ const translations: Record<Locale, Record<string, string>> = {
     "slider.empty": "Empty",
 
     // Stats Bar
+    "stats.titleLine1": "Small details.",
+    "stats.titleLine2": "Big impact.",
     "stats.turnaroundVal": "Under 2min",
     "stats.turnaround": "Turnaround Time",
     "stats.costVal": "From A$39",
@@ -392,6 +394,8 @@ const translations: Record<Locale, Record<string, string>> = {
     "slider.empty": "Vide",
 
     // Stats Bar
+    "stats.titleLine1": "Petits détails.",
+    "stats.titleLine2": "Grand impact.",
     "stats.turnaroundVal": "Moins de 2min",
     "stats.turnaround": "Délai de génération",
     "stats.costVal": "Dès 39 $ AUD",

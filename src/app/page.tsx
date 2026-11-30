@@ -13,10 +13,9 @@ import {
   Clock,
   Coins,
   TrendingUp,
-  Percent,
-  Smile,
 } from "lucide-react";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import HomeStats from "@/components/HomeStats";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 // Room & Style assets mapping
@@ -198,79 +197,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Stats Bar Section */}
-      <section className="w-full bg-white border-y border-slate-100 py-16 relative z-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-0 text-center md:divide-x divide-slate-100">
-            
-            {/* Stat 1 */}
-            <div className="space-y-3 flex flex-col items-center md:px-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
-                <Clock className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-display text-3xl font-extrabold text-primary tracking-tight">
-                  {t("stats.turnaroundVal")}
-                </p>
-                <p className="text-sm text-slate-500 font-medium">{t("stats.turnaround")}</p>
-              </div>
-            </div>
-
-            {/* Stat 2 */}
-            <div className="space-y-3 flex flex-col items-center md:px-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
-                <Coins className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-display text-3xl font-extrabold text-primary tracking-tight">
-                  {t("stats.costVal")}
-                </p>
-                <p className="text-sm text-slate-500 font-medium">{t("stats.cost")}</p>
-              </div>
-            </div>
-
-            {/* Stat 3 */}
-            <div className="space-y-3 flex flex-col items-center md:px-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
-                <Sparkles className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-display text-3xl font-extrabold text-primary tracking-tight">
-                  6<span className="text-accent">+</span>
-                </p>
-                <p className="text-sm text-slate-500 font-medium">{t("stats.styles")}</p>
-              </div>
-            </div>
-
-            {/* Stat 4 */}
-            <div className="space-y-3 flex flex-col items-center md:px-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
-                <Percent className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-display text-3xl font-extrabold text-primary tracking-tight">
-                  100<span className="text-accent">%</span>
-                </p>
-                <p className="text-sm text-slate-500 font-medium">{t("stats.realistic")}</p>
-              </div>
-            </div>
-
-            {/* Stat 5 */}
-            <div className="col-span-2 md:col-span-1 space-y-3 flex flex-col items-center md:px-4 pt-4 md:pt-0 border-t md:border-t-0 border-slate-100">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
-                <Smile className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div className="space-y-1">
-                <p className="font-display text-3xl font-extrabold text-primary tracking-tight">
-                  100<span className="text-accent">+</span>
-                </p>
-                <p className="text-sm text-slate-500 font-medium">{t("stats.users")}</p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
+      {/* 2. Editorial Stats Section */}
+      <HomeStats />
 
       {/* 3. Agencies Section */}
       <section className="w-full bg-slate-50 border-y border-slate-100 py-16">
