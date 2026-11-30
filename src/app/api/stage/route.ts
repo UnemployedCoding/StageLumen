@@ -34,7 +34,7 @@ async function advance(db: ReturnType<typeof createAdminClient>, job: Job): Prom
   if (!job.remote_id) {
     // Never replay an unknown create after MNML's 24-hour idempotency window.
     if (Date.now() - Date.parse(job.created_at) > 23 * 60 * 60 * 1000) {
-      return finish(db, job, null, "This request expired. Your credit has been returned.");
+      return finish(db, job, null, "This request expired. Your render allowance has been restored.");
     }
     const original = await db.storage.from(BUCKET).download(job.input_path);
     if (original.error || !original.data) throw new Error("The original image is not available yet");
@@ -46,7 +46,7 @@ async function advance(db: ReturnType<typeof createAdminClient>, job: Job): Prom
       return { ...job, remote_id: remoteId, status: "processing" };
     } catch (error) {
       if (error instanceof MnmlError && [400, 401, 402, 403, 404, 413, 415, 422].includes(error.status)) {
-        return finish(db, job, null, "Image generation could not start. Your credit has been returned.");
+        return finish(db, job, null, "Image generation could not start. Your render allowance has been restored.");
       }
       // A timeout may have accepted a paid job. Retry the SAME key/token.
       return job;
@@ -56,12 +56,12 @@ async function advance(db: ReturnType<typeof createAdminClient>, job: Job): Prom
   try { remote = await readRender(key, job.remote_id!); }
   catch (error) {
     if (error instanceof MnmlError && error.status === 404 && Date.now() - Date.parse(job.created_at) > 7 * 86400_000) {
-      return finish(db, job, null, "The provider result expired. Your credit has been returned.");
+      return finish(db, job, null, "The provider result expired. Your render allowance has been restored.");
     }
     return job;
   }
   if (remote.status === "failed" || remote.status === "canceled") {
-    return finish(db, job, null, "Image generation failed. Your credit has been returned.");
+    return finish(db, job, null, "Image generation failed. Your render allowance has been restored.");
   }
   if (remote.status !== "succeeded") return job;
   // MNML's signed links expire. Store the bytes in our private bucket.
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     });
     if (reserved.error) {
       const message = reserved.error.message;
-      if (message.includes("NO_CREDITS")) return NextResponse.json({ error: "You have no credits remaining." }, { status: 403 });
+      if (message.includes("NO_CREDITS")) return NextResponse.json({ error: "You have no renders remaining." }, { status: 403 });
       if (message.includes("SUBSCRIPTION_REQUIRED")) return NextResponse.json({ error: "An active subscription is required." }, { status: 403 });
       if (message.includes("REQUEST_CONFLICT")) return NextResponse.json({ error: "This request ID is already in use." }, { status: 409 });
       throw new Error("Staging database setup is unavailable");

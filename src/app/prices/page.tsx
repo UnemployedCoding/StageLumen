@@ -108,6 +108,7 @@ function PricingContent() {
 
 
   const pricingFaqs = [
+    ...[5, 6, 7].map(number => ({ q: t(`pricing.faq.q${number}`), a: t(`pricing.faq.a${number}`) })),
     {
       q: t("pricing.faq.q1"),
       a: t("pricing.faq.a1"),
@@ -245,6 +246,54 @@ function PricingContent() {
           })}
         </div>
 
+        <section className="max-w-6xl mx-auto space-y-6" aria-labelledby="render-usage-title">
+          <h2 id="render-usage-title" className="font-display text-2xl sm:text-3xl font-bold text-primary">{t("pricing.usageTitle")}</h2>
+          <p className="text-slate-600 max-w-3xl">{t("pricing.usageIntro")}</p>
+          <div className="grid sm:grid-cols-2 gap-6">
+            {["one", "reset", "failure", "download"].map(topic => (
+              <article key={topic} className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3">
+                <Check className="h-5 w-5 text-accent" aria-hidden="true" />
+                <h3 className="font-bold text-lg text-primary">{t(`pricing.usage.${topic}Title`)}</h3>
+                <p className="text-sm leading-relaxed text-slate-600">{t(`pricing.usage.${topic}Body`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto space-y-6" aria-labelledby="plan-guide-title">
+          <h2 id="plan-guide-title" className="font-display text-2xl sm:text-3xl font-bold text-primary">{t("pricing.guideTitle")}</h2>
+          <p className="text-slate-600 max-w-3xl">{t("pricing.guideIntro")}</p>
+          <div className="grid md:grid-cols-3 gap-6">
+            {plans.map(plan => (
+              <article key={plan.id} className="rounded-2xl border border-orange-100 bg-orange-50/50 p-6 space-y-3">
+                <h3 className="font-bold text-xl text-primary">{plan.name}</h3>
+                <p className="text-accent font-semibold">{plan.credits} {t("pricing.creditsPerMonth")}</p>
+                <p className="text-sm leading-relaxed text-slate-600">{t(`pricing.guide.${plan.id}`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto space-y-6" aria-labelledby="render-cost-title">
+          <h2 id="render-cost-title" className="font-display text-2xl sm:text-3xl font-bold text-primary">{t("pricing.costTitle")}</h2>
+          <p className="text-slate-600 max-w-3xl">{t("pricing.costIntro")}</p>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <caption className="sr-only">{t("pricing.costTitle")}</caption>
+              <thead className="bg-slate-100 text-primary"><tr>
+                {["plan", "monthly", "renders", "rate"].map(key => <th key={key} scope="col" className="px-5 py-4 font-semibold">{t(`pricing.table.${key}`)}</th>)}
+              </tr></thead>
+              <tbody>{plans.map(plan => <tr key={plan.id} className="border-t border-slate-100">
+                <th scope="row" className="px-5 py-4 font-semibold text-primary">{plan.name}</th>
+                <td className="px-5 py-4">A${plan.monthlyPrice}</td>
+                <td className="px-5 py-4">{plan.credits}</td>
+                <td className="px-5 py-4">A${(Math.round((plan.monthlyPrice / plan.credits + Number.EPSILON) * 100) / 100).toFixed(2)}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <p className="text-xs leading-relaxed text-slate-500">{t("pricing.costNote")}</p>
+        </section>
+
         {/* Pricing FAQs Accordion */}
         <div className="max-w-3xl mx-auto pt-16 border-t border-slate-200 space-y-8">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-center text-primary tracking-tight">
@@ -257,6 +306,8 @@ function PricingContent() {
                 <div key={index} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
                   <button
                     onClick={() => setActiveFaq(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`pricing-answer-${index}`}
                     className="flex w-full items-center justify-between px-6 py-5 text-left font-semibold text-primary hover:bg-slate-50/50 transition-colors"
                   >
                     <span>{faq.q}</span>
@@ -267,8 +318,10 @@ function PricingContent() {
                     />
                   </button>
                   <div
+                    id={`pricing-answer-${index}`}
+                    aria-hidden={!isOpen}
                     className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                      isOpen ? "max-h-40 border-t border-slate-100" : "max-h-0"
+                      isOpen ? "max-h-[40rem] border-t border-slate-100" : "max-h-0"
                     }`}
                   >
                     <p className="px-6 py-5 text-sm text-slate-500 leading-relaxed bg-slate-50/20">
@@ -280,6 +333,15 @@ function PricingContent() {
             })}
           </div>
         </div>
+
+        <section className="max-w-6xl mx-auto rounded-[2rem] bg-slate-900 px-6 py-10 sm:p-12 text-center space-y-5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">{t("pricing.previewTitle")}</h2>
+          <p className="max-w-2xl mx-auto text-slate-300 leading-relaxed">{t("pricing.previewBody")}</p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link href="/gallery" className="rounded-xl bg-accent px-6 py-3 font-semibold text-white hover:bg-accent-hover">{t("pricing.seeDemo")}</Link>
+            <Link href="/contact" className="rounded-xl border border-slate-600 px-6 py-3 font-semibold text-white hover:bg-slate-800">{t("pricing.contact")}</Link>
+          </div>
+        </section>
 
       </div>
     </div>

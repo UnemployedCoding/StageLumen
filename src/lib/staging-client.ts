@@ -16,7 +16,7 @@ async function waitForResult(id: string): Promise<StagingResult> {
     if (data.status === "succeeded" && data.staged_image_url) { sessionStorage.removeItem(PENDING_KEY); return data; }
     await new Promise(resolve => setTimeout(resolve, 3000));
   }
-  throw new Error("Your image is still processing. Press Stage again to check the same request. No extra credit will be used.");
+  throw new Error("Your image is still processing. Press Stage again to check the same request. No additional render will be used.");
 }
 export async function stageImage(form: FormData): Promise<StagingResult> {
   let pending = pendingStaging();
