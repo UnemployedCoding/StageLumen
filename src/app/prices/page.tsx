@@ -170,7 +170,7 @@ function PricingContent() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {plans.map((plan) => {
             const price = plan.monthlyPrice;
-            const ratePerCredit = (price / plan.credits).toFixed(2);
+            const ratePerCredit = (Math.round((price / plan.credits + Number.EPSILON) * 100) / 100).toFixed(2);
             return (
               <div key={plan.name} className={`relative flex flex-col h-full ${plan.popular ? "md:-translate-y-2 z-10" : ""}`}>
                 {plan.popular && (
