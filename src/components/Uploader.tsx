@@ -4,6 +4,7 @@ import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Upload, X, Loader2, Sparkles, Image as ImageIcon } from "lucide-react";
 import GalleryDragSlider from "./GalleryDragSlider";
+import { stageImage } from "@/lib/staging-client";
 
 const ROOM_TYPES = [
   { id: "living-room", label: "Living Room" },
@@ -52,14 +53,13 @@ export default function Uploader() {
   }, [isLoading]);
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      setError("Please upload a valid image file (JPEG, PNG, etc).");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please upload a JPEG, PNG or WebP image.");
       return;
     }
     
-    // Max 10MB
-    if (file.size > 10 * 1024 * 1024) {
-      setError("Image size must be less than 10MB.");
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Image size must be less than 4MB.");
       return;
     }
 
@@ -89,21 +89,8 @@ export default function Uploader() {
       formData.append("room_type", roomType);
       formData.append("style", style);
 
-      const response = await fetch("/api/stage", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to stage room");
-      }
-
-      // Check if it's a mock fallback from our API
-      const finalUrl = data.staged_image_url?.includes("undefined")
-        ? "/demo/living-room-modern.c831fe91.webp"
-        : data.staged_image_url;
+      const data = await stageImage(formData);
+      const finalUrl = data.staged_image_url;
 
       // Preload the image so the transition to the slider is instant and flicker-free
       await new Promise<void>((resolve) => {
@@ -115,9 +102,9 @@ export default function Uploader() {
 
       setStagedResult(finalUrl);
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || "An unexpected error occurred. Please try again.");
+      setError(err instanceof Error ? err.message : "An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -204,12 +191,12 @@ export default function Uploader() {
               </div>
               <h3 className="text-lg font-semibold text-slate-800 mb-1">Upload your photo</h3>
               <p className="text-sm text-slate-500 mb-4">Drag and drop, or click to browse</p>
-              <p className="text-xs text-slate-400">Supports JPG, PNG (Max 10MB)</p>
+              <p className="text-xs text-slate-400">Supports JPG, PNG, WebP (Max 4MB)</p>
               <input 
                 type="file" 
                 ref={fileInputRef} 
                 className="hidden" 
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => e.target.files && handleFile(e.target.files[0])}
               />
             </div>

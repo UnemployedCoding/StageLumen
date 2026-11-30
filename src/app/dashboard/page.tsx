@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import GalleryDragSlider from "@/components/GalleryDragSlider";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { pendingStaging, stageImage } from "@/lib/staging-client";
 
 const ROOM_TYPES = [
   { id: "living_room", label: "Living Room" },
@@ -67,6 +68,7 @@ export default function DashboardPage() {
   const [stagedUrl, setStagedUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [canResume, setCanResume] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // History
@@ -89,8 +91,27 @@ export default function DashboardPage() {
         .eq("id", user.id)
         .single();
       if (data) setCredits(data.credits_remaining);
+      if (pendingStaging()?.submitted) {
+        setStagingState("loading");
+        timerRef.current = setInterval(() => setElapsed(p => p + 1), 1000);
+        try {
+          const result = await stageImage(new FormData());
+          setStagedUrl(result.staged_image_url);
+          setPreviewUrl(result.before_image_url);
+          if (typeof result.credits_remaining === "number") setCredits(result.credits_remaining);
+          setStagingState("done");
+          setCanResume(false);
+        } catch (error) {
+          setErrorMsg(error instanceof Error ? error.message : "Could not resume your image.");
+          setStagingState("error");
+          setCanResume(Boolean(pendingStaging()?.submitted));
+        } finally {
+          if (timerRef.current) clearInterval(timerRef.current);
+        }
+      }
     };
     loadProfile();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, []);
 
   const handleSignOut = async () => {
@@ -100,20 +121,25 @@ export default function DashboardPage() {
   };
 
   const handleFile = (file: File) => {
+    if (stagingState === "loading") return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
+      setErrorMsg("Upload a JPEG, PNG or WebP image up to 4 MB.");
+      return;
+    }
     setUploadedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     setStagingState("idle");
     setStagedUrl(null);
   };
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
     if (file && file.type.startsWith("image/")) handleFile(file);
-  }, []);
+  };
 
   const handleStage = async () => {
-    if (!uploadedFile) return;
+    if (!uploadedFile && !pendingStaging()?.submitted) return;
     setStagingState("loading");
     setElapsed(0);
     setErrorMsg("");
@@ -122,14 +148,11 @@ export default function DashboardPage() {
 
     try {
       const formData = new FormData();
-      formData.append("image", uploadedFile);
+      if (uploadedFile) formData.append("image", uploadedFile);
       formData.append("room_type", roomType);
       formData.append("style", style.toLowerCase());
 
-      const res = await fetch("/api/stage", { method: "POST", body: formData });
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || "Staging failed");
+      const data = await stageImage(formData);
 
       // Preload image before revealing
       await new Promise<void>((resolve, reject) => {
@@ -140,13 +163,22 @@ export default function DashboardPage() {
       });
 
       setStagedUrl(data.staged_image_url);
+      setPreviewUrl(data.before_image_url);
       setStagingState("done");
-      setCredits((prev) => (prev && prev > 0 ? prev - 1 : 0));
+      if (typeof data.credits_remaining === "number") setCredits(data.credits_remaining);
+      setHistoryLoaded(false);
+      setCanResume(false);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong");
       setStagingState("error");
+      setCanResume(Boolean(pendingStaging()?.submitted));
     } finally {
       if (timerRef.current) clearInterval(timerRef.current);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data } = await supabase.from("profiles").select("credits_remaining").eq("id", user.id).single();
+        if (data) setCredits(data.credits_remaining);
+      }
     }
   };
 
@@ -258,7 +290,7 @@ export default function DashboardPage() {
                   className="relative group cursor-pointer rounded-2xl border-2 border-dashed border-slate-200 hover:border-accent bg-white transition-colors overflow-hidden aspect-video flex items-center justify-center"
                 >
                   {previewUrl ? (
-                    <Image src={previewUrl} alt="Upload preview" fill className="object-cover" />
+                    <Image src={previewUrl} alt="Upload preview" fill unoptimized={previewUrl.startsWith("/api/staging-image?")} className="object-cover" />
                   ) : (
                     <div className="text-center space-y-3 p-8">
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-accent group-hover:bg-orange-100 transition-colors">
@@ -274,12 +306,13 @@ export default function DashboardPage() {
                   {previewUrl && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setUploadedFile(null); setPreviewUrl(null); setStagedUrl(null); setStagingState("idle"); }}
+                      disabled={stagingState === "loading"}
                       className="absolute top-2 right-2 z-10 rounded-full bg-black/50 p-1 text-white hover:bg-black/70 transition-colors"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   )}
-                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
+                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={stagingState === "loading"} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
                 </div>
 
                 {/* Room type */}
@@ -320,7 +353,7 @@ export default function DashboardPage() {
                 <button
                   onClick={handleStage}
                   suppressHydrationWarning
-                  disabled={Boolean(!uploadedFile || stagingState === "loading")}
+                  disabled={Boolean((!uploadedFile && !canResume) || stagingState === "loading")}
                   className="w-full rounded-xl bg-accent hover:bg-accent-hover disabled:bg-accent/40 text-white font-bold py-4 flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 transition-all"
                 >
                   {stagingState === "loading" ? (
@@ -403,7 +436,7 @@ export default function DashboardPage() {
                 {history.map((item) => (
                   <div key={item.id} className="rounded-2xl bg-white border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                     <div className="relative aspect-video">
-                      <Image src={item.after_url} alt="Staged room" fill className="object-cover" />
+                      <Image src={item.after_url} unoptimized={item.after_url.startsWith("/api/staging-image?")} alt="Staged room" fill className="object-cover" />
                     </div>
                     <div className="p-4 space-y-1">
                       <p className="text-sm font-semibold text-slate-700 capitalize">{item.room_type.replace("_", " ")} · {item.style}</p>

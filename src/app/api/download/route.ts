@@ -8,6 +8,12 @@ export async function GET(request: Request) {
     return new NextResponse("Missing URL parameter", { status: 400 });
   }
 
+  if (imageUrl.startsWith("/api/staging-image?")) {
+    const target = new URL(imageUrl, request.url);
+    target.searchParams.set("download", "1");
+    return NextResponse.redirect(target);
+  }
+
   try {
     const urlObj = new URL(imageUrl);
     if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') {

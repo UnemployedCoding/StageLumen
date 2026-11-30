@@ -87,6 +87,7 @@ export default function GalleryDragSlider({
       <div className="absolute inset-0 pointer-events-none">
         <Image
           src={beforeImage}
+          unoptimized={beforeImage.startsWith("/api/staging-image?")}
           alt={t("gallery.originalRoom")}
           fill
           sizes="(max-width: 1200px) 100vw, 1200px"
@@ -102,6 +103,7 @@ export default function GalleryDragSlider({
       >
         <Image
           src={afterImage}
+          unoptimized={afterImage.startsWith("/api/staging-image?")}
           alt={t("gallery.stagedRoom")}
           fill
           sizes="(max-width: 1200px) 100vw, 1200px"

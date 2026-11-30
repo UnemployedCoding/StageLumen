@@ -1,145 +1,100 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
-import { createClient } from "@supabase/supabase-js";
-import Stripe from "stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { entitlementForPrice } from "@/lib/plans";
+import { invoicePaysCurrentPeriod } from "@/lib/billing-period";
+import type Stripe from "stripe";
 
-// Use service role key for webhook — bypasses Row Level Security
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-// Credits granted per plan (1 credit = 1 MNMLAI generation)
-const PLAN_CREDITS: Record<string, number> = {
-  base: 25,
-  pro: 75,
-  business: 300,
-};
+async function grant(sub: Stripe.Subscription, invoice: Stripe.Invoice, suppliedUserId?: string) {
+  if (sub.status !== "active" || !invoicePaysCurrentPeriod(invoice, sub)) return;
+  const item = sub.items.data[0];
+  if (!item || sub.items.data.length !== 1) throw new Error("Unsupported subscription items");
+  const entitlement = entitlementForPrice(item.price);
+  const db = createAdminClient();
+  let userId = sub.metadata.supabase_user_id || suppliedUserId;
+  if (!userId) {
+    const { data, error } = await db.from("subscriptions").select("user_id")
+      .eq("stripe_subscription_id", sub.id).maybeSingle();
+    if (error) throw error;
+    userId = data?.user_id;
+  }
+  if (!userId) throw new Error("Subscription has no associated user");
+  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+  const { error } = await db.rpc("grant_subscription_credits", {
+    p_user_id: userId, p_subscription_id: sub.id, p_customer_id: customerId,
+    p_plan: entitlement.plan, p_credits: entitlement.credits,
+    p_period_end: new Date(item.current_period_end * 1000).toISOString(), p_version: entitlement.version,
+  });
+  if (error) throw error;
+}
 
 export async function POST(request: Request) {
-  const body = await request.text();
-  const headersList = await headers();
-  const sig = headersList.get("stripe-signature")!;
-
-  let event: Stripe.Event;
-
-  try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch (err) {
-    console.error("Webhook signature verification failed:", err);
+  const signature = request.headers.get("stripe-signature");
+  if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
-
-  switch (event.type) {
-
-    // ── New subscription: save to DB and grant credits ──────────────────────
-    case "checkout.session.completed": {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const userId = session.metadata?.supabase_user_id;
-      const plan = session.metadata?.plan;
-
-      try {
-        if (userId && session.subscription && plan) {
-          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
-          const credits = PLAN_CREDITS[plan] ?? 0;
-
-          // Save subscription record
-          const { error: subErr } = await supabaseAdmin.from("subscriptions").upsert({
-            user_id: userId,
-            plan,
-            billing: "monthly",
-            status: "active",
-            stripe_subscription_id: sub.id,
-            stripe_customer_id: session.customer as string,
-            current_period_end: new Date(((sub as any).current_period_end || sub.items?.data[0]?.current_period_end || Date.now() / 1000) * 1000).toISOString(),
-          }, { onConflict: "stripe_subscription_id" });
-          
-          if (subErr) console.error("Supabase upsert error:", subErr);
-
-          // Grant credits to the user's profile and save customer ID
-          const { error: profErr } = await supabaseAdmin.from("profiles").update({
-            credits_remaining: credits,
-            stripe_customer_id: session.customer as string,
-          }).eq("id", userId);
-          
-          if (profErr) console.error("Supabase profile update error:", profErr);
-
-          // Auto-confirm user email in Supabase since payment succeeded
-          try {
-            await supabaseAdmin.auth.admin.updateUserById(userId, { email_confirm: true });
-          } catch (confirmErr) {
-            console.error("Failed to auto-confirm user in Supabase:", confirmErr);
-          }
-
-          console.log(`✅ Granted ${credits} credits to user ${userId} on plan ${plan}`);
+  let event: Stripe.Event;
+  try { event = stripe.webhooks.constructEvent(await request.text(), signature, process.env.STRIPE_WEBHOOK_SECRET); }
+  catch { return NextResponse.json({ error: "Invalid signature" }, { status: 400 }); }
+  try {
+    const db = createAdminClient();
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.mode === "subscription" && session.payment_status === "paid" && session.subscription) {
+          const id = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
+          const sub = await stripe.subscriptions.retrieve(id);
+          const invoice = session.invoice || sub.latest_invoice;
+          if (invoice) await grant(sub, typeof invoice === "string" ? await stripe.invoices.retrieve(invoice) : invoice,
+            session.metadata?.supabase_user_id);
         }
-      } catch (err: any) {
-        console.error("Webhook processing error:", err);
-        return NextResponse.json({ error: err.message || "Unknown error" }, { status: 500 });
+        break;
       }
-      break;
-    }
-
-    // ── Monthly renewal: reset credits for the new billing period ───────────
-    case "invoice.paid": {
-      const invoice = event.data.object as Stripe.Invoice;
-      const stripeSubId = (invoice as unknown as { subscription: string }).subscription;
-      if (!stripeSubId) break;
-
-      // Get the subscription record to find user and plan
-      const { data: subRecord } = await supabaseAdmin
-        .from("subscriptions")
-        .select("user_id, plan")
-        .eq("stripe_subscription_id", stripeSubId)
-        .eq("status", "active")
-        .single();
-
-      if (subRecord) {
-        const credits = PLAN_CREDITS[subRecord.plan] ?? 0;
-        await supabaseAdmin.from("profiles").update({
-          credits_remaining: credits,
-        }).eq("id", subRecord.user_id);
-
-        console.log(`🔄 Reset ${credits} credits for user ${subRecord.user_id} on renewal`);
+      case "invoice.paid": {
+        // Webhook endpoints may use an older API version. Fetch with the
+        // server's pinned version before interpreting subscription/line fields.
+        const invoice = await stripe.invoices.retrieve((event.data.object as Stripe.Invoice).id);
+        const subscription = invoice.parent?.subscription_details?.subscription;
+        if (subscription && ["subscription_create", "subscription_cycle"].includes(invoice.billing_reason || "")) {
+          const id = typeof subscription === "string" ? subscription : subscription.id;
+          await grant(await stripe.subscriptions.retrieve(id), invoice);
+        }
+        break;
       }
-      break;
-    }
-
-    // ── Subscription updated (e.g. plan change) ─────────────────────────────
-    case "customer.subscription.updated": {
-      const sub = event.data.object as Stripe.Subscription;
-      const status = sub.status === "active" ? "active" : "inactive";
-      await supabaseAdmin.from("subscriptions").update({
-        status,
-        current_period_end: new Date((((sub as any).current_period_end || sub.items?.data[0]?.current_period_end) as number) * 1000).toISOString(),
-      }).eq("stripe_subscription_id", sub.id);
-      break;
-    }
-
-    // ── Subscription cancelled: set status and zero out credits ─────────────
-    case "customer.subscription.deleted": {
-      const sub = event.data.object as Stripe.Subscription;
-
-      const { data: subRecord } = await supabaseAdmin
-        .from("subscriptions")
-        .select("user_id")
-        .eq("stripe_subscription_id", sub.id)
-        .single();
-
-      await supabaseAdmin.from("subscriptions").update({
-        status: "canceled",
-      }).eq("stripe_subscription_id", sub.id);
-
-      // Zero out credits on cancellation
-      if (subRecord) {
-        await supabaseAdmin.from("profiles").update({
-          credits_remaining: 0,
-        }).eq("id", subRecord.user_id);
+      case "customer.subscription.updated": {
+        // Events can arrive out of order. Read the current subscription status.
+        const sub = await stripe.subscriptions.retrieve((event.data.object as Stripe.Subscription).id);
+        if (sub.items.data.length !== 1) throw new Error("Unsupported subscription items");
+        const entitlement = entitlementForPrice(sub.items.data[0].price);
+        const { error } = await db.from("subscriptions").update({
+          status: sub.status === "active" ? "active" : "inactive", plan: entitlement.plan,
+          current_period_end: new Date(sub.items.data[0].current_period_end * 1000).toISOString(),
+        }).eq("stripe_subscription_id", sub.id);
+        if (error) throw error;
+        break;
       }
-      break;
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        const { data: record, error: readError } = await db.from("subscriptions").select("user_id")
+          .eq("stripe_subscription_id", sub.id).maybeSingle();
+        if (readError) throw readError;
+        const { error } = await db.from("subscriptions").update({ status: "canceled" }).eq("stripe_subscription_id", sub.id);
+        if (error) throw error;
+        if (record) {
+          const { data: other, error: otherError } = await db.from("subscriptions").select("id")
+            .eq("user_id", record.user_id).eq("status", "active").limit(1).maybeSingle();
+          if (otherError) throw otherError;
+          if (!other) {
+            const { error: clearError } = await db.from("profiles").update({ credits_remaining: 0 }).eq("id", record.user_id);
+            if (clearError) throw clearError;
+          }
+        }
+        break;
+      }
     }
+    return NextResponse.json({ received: true });
+  } catch {
+    console.error("Stripe webhook could not be applied", { eventId: event.id, type: event.type });
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
-
-  return NextResponse.json({ received: true });
 }

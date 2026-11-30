@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createCheckoutSession } from "@/lib/stripe";
+import { isPlanId } from "@/lib/plans";
 
 const supabaseAdmin = createAdminClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,10 +16,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
-    const normalizedPlan = (plan || "pro").toLowerCase();
+    const normalizedPlan = typeof plan === "string" ? plan.toLowerCase() : "pro";
+    if (!isPlanId(normalizedPlan)) return NextResponse.json({ error: "Choose a valid plan" }, { status: 400 });
 
     // 1. Create or get user using Supabase Admin (bypasses email rate limits)
-    let userId: string;
 
     const { data: createData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -38,13 +39,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: createError.message }, { status: 400 });
     }
 
-    userId = createData.user.id;
+    const userId = createData.user.id;
 
     // Create user profile in profiles table if needed
-    await supabaseAdmin.from("profiles").upsert({
-      id: userId,
-      full_name: name || "",
-    });
+    // The Auth trigger creates the profile. Its schema has no full_name column.
+    const { error: profileError } = await supabaseAdmin.from("profiles").upsert({ id: userId }, { ignoreDuplicates: true });
+    if (profileError) throw new Error("Could not prepare your account. Please sign in and retry checkout.");
 
     const origin =
       request.headers.get("origin") ||
@@ -58,12 +58,10 @@ export async function POST(request: Request) {
       userEmail: email,
       plan: normalizedPlan,
       origin,
-      supabase: supabaseAdmin,
     });
 
     return NextResponse.json({ url: session.url, userId });
-  } catch (err: any) {
-    console.error("Signup-checkout route error:", err);
-    return NextResponse.json({ error: err.message || "Failed to create account and checkout session" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create account and checkout session" }, { status: 500 });
   }
 }

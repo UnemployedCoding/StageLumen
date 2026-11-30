@@ -33,7 +33,6 @@ export async function GET(request: Request) {
             userEmail: user.email,
             plan,
             origin,
-            supabase,
           });
 
           if (session.url) {

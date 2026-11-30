@@ -1,113 +1,62 @@
 import Stripe from "stripe";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { entitlementForPrice, isPlanId, PLANS, PRICING_VERSION, type PlanId } from "@/lib/plans";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2026-05-27.dahlia",
 });
 
-const getAdminClient = () => {
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
+// Versioned lookup keys prevent the new website ever selling an old allowance.
+// Creates a separate price on first use. Existing subscriptions are untouched.
+export async function getStripePriceId(plan: PlanId): Promise<string> {
+  const lookupKey = `stagelumen_${PRICING_VERSION}_${plan}_aud_monthly`;
+  const existing = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
+  let price = existing.data[0];
+  if (!price) {
+    const offer = PLANS[plan];
+    price = await stripe.prices.create({
+      currency: "aud", unit_amount: offer.monthlyPrice * 100,
+      recurring: { interval: "month" }, lookup_key: lookupKey, tax_behavior: "inclusive",
+      product_data: { name: `StageLumen ${offer.name}`, metadata: { pricing_version: PRICING_VERSION } },
+      metadata: { plan, pricing_version: PRICING_VERSION },
+    }, { idempotencyKey: lookupKey });
   }
-  return null;
-};
-
-// Live Price IDs for StageLumen (AUD)
-const LIVE_PRICES: Record<string, string> = {
-  base: "price_1U2DMCIeq52i3OHhzYDrLff5",
-  pro: "price_1TnYEIIeq52i3OHhoOf0SLki",
-  business: "price_1TnYFBIeq52i3OHhzYbbFKAi",
-};
-
-// Test Price IDs for Local Testing
-const TEST_PRICES: Record<string, string> = {
-  base: "price_1TnZXKIeq52i3OHhIoieAhQI",
-  pro: "price_1TnZXfIeq52i3OHhuudeBMXq",
-  business: "price_1TnZXsIeq52i3OHhS9VIZRKT",
-};
-
-export const getStripePriceId = (plan: string): string => {
-  const normalized = plan.toLowerCase();
-  const secretKey = process.env.STRIPE_SECRET_KEY || "";
-  const isLive = secretKey.startsWith("sk_live_");
-
-  if (isLive) {
-    return (
-      LIVE_PRICES[normalized] ||
-      process.env[`STRIPE_PRICE_${normalized.toUpperCase()}_MONTHLY`] ||
-      LIVE_PRICES.pro
-    );
+  const entitlement = entitlementForPrice(price);
+  if (entitlement.plan !== plan || entitlement.version !== PRICING_VERSION) {
+    throw new Error("Billing offer does not match the selected plan");
   }
+  return price.id;
+}
 
-  return (
-    process.env[`STRIPE_PRICE_${normalized.toUpperCase()}_MONTHLY`] ||
-    TEST_PRICES[normalized] ||
-    TEST_PRICES.pro
-  );
-};
-
-export async function createCheckoutSession({
-  userId,
-  userEmail,
-  plan,
-  origin,
-  supabase,
-}: {
-  userId: string;
-  userEmail?: string;
-  plan: string;
-  origin: string;
-  supabase?: any;
+export async function createCheckoutSession({ userId, userEmail, plan, origin }: {
+  userId: string; userEmail?: string; plan: string; origin: string;
 }) {
   const normalizedPlan = plan.toLowerCase();
-  const priceId = getStripePriceId(normalizedPlan);
-
-  if (!priceId) {
-    throw new Error(`Invalid plan: ${plan}`);
-  }
-
-  const dbClient = getAdminClient() || supabase;
-
-  // Look up or create Stripe customer
-  let customerId: string | undefined;
-
-  if (dbClient) {
-    const { data: profile } = await dbClient
-      .from("profiles")
-      .select("stripe_customer_id")
-      .eq("id", userId)
-      .maybeSingle();
-
-    customerId = profile?.stripe_customer_id;
-  }
-
+  if (!isPlanId(normalizedPlan)) throw new Error("Invalid subscription plan");
+  const db = createAdminClient();
+  const returnOrigin = new URL(process.env.NEXT_PUBLIC_APP_URL || origin).origin;
+  // Do not accidentally stack multiple monthly subscriptions for one user.
+  const { data: active, error: activeError } = await db.from("subscriptions").select("id")
+    .eq("user_id", userId).eq("status", "active").limit(1).maybeSingle();
+  if (activeError) throw new Error("Could not check your existing subscription");
+  if (active) throw new Error("You already have an active subscription. Manage it from Billing in your dashboard.");
+  const priceId = await getStripePriceId(normalizedPlan);
+  const { data: profile, error: profileError } = await db.from("profiles")
+    .select("stripe_customer_id").eq("id", userId).maybeSingle();
+  if (profileError) throw new Error("Could not load your billing account");
+  let customerId: string | undefined = profile?.stripe_customer_id;
   if (!customerId) {
-    const customer = await stripe.customers.create({
-      email: userEmail,
-      metadata: { supabase_user_id: userId },
-    });
+    const customer = await stripe.customers.create({ email: userEmail, metadata: { supabase_user_id: userId } },
+      { idempotencyKey: `stagelumen_customer_${userId}` });
     customerId = customer.id;
-
-    if (dbClient) {
-      await dbClient.from("profiles").upsert({
-        id: userId,
-        stripe_customer_id: customerId,
-      });
-    }
+    const { error } = await db.from("profiles").update({ stripe_customer_id: customerId }).eq("id", userId);
+    if (error) throw new Error("Could not save your billing account");
   }
-
-  const session = await stripe.checkout.sessions.create({
-    customer: customerId,
-    mode: "subscription",
-    payment_method_types: ["card"],
+  const metadata = { supabase_user_id: userId, plan: normalizedPlan, pricing_version: PRICING_VERSION };
+  return stripe.checkout.sessions.create({
+    customer: customerId, mode: "subscription", payment_method_types: ["card"],
     line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${origin}/dashboard?checkout_success=true`,
-    cancel_url: `${origin}/prices?canceled=true`,
-    metadata: { supabase_user_id: userId, plan: normalizedPlan, billing: "monthly" },
+    success_url: `${returnOrigin}/dashboard?checkout_success=true`, cancel_url: `${returnOrigin}/prices?canceled=true`,
+    metadata: { ...metadata, billing: "monthly" }, subscription_data: { metadata },
   });
-
-  return session;
 }

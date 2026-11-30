@@ -13,7 +13,7 @@ The remote source is https://github.com/UnemployedCoding/StageLumen (public). It
 | Server secrets | Existing Vercel project or password manager; deliberately excluded from public Git |
 | Supabase database schema, policies, functions, customers | Still needs an encrypted SQL backup; do not infer schema from application code |
 | Supabase Auth settings / Google OAuth / SMTP | Supabase dashboard and provider consoles; record configuration privately |
-| Staging image bytes | Current history stores remote mnml URLs; SQL alone does not preserve the images |
+| Staging image bytes | Legacy history stores remote MNML URLs. After v2 migration, export new originals/results from private `staging-images` Storage separately from SQL |
 | Storage buckets and object bytes | Must be inventoried/exported separately; not captured by SQL dumps |
 | Stripe customers and subscriptions | Existing Stripe account; references are in Supabase. Hosting changes do not move Stripe accounts |
 | Domain, DNS, account recovery / 2FA | Registrar/provider accounts; save access and recovery codes off-device |
@@ -111,7 +111,7 @@ bash scripts/backup-database.sh
 
 The script pins Supabase CLI v2.122.1 (v3 changed hosted/local defaults), exports roles/schema/data, encrypts each SQL stream, and writes `COMPLETE` only after all commands succeed. A partial directory without `COMPLETE` is not a completed backup. Transfer the encrypted directory to private off-device storage. Do not use shell tracing or put connection strings in committed files; the CLI receives its connection via a command argument on the trusted backup machine.
 
-Alongside SQL, save an encrypted copy of the production environment, Auth redirect/provider/SMTP settings, Stripe webhook configuration, domain/DNS records, and the existing `supabase/email-templates/` configuration. Supabase SQL backups do not include Storage object bytes. Export any buckets separately. Download existing generated mnml images while their URLs still work, with an index from staging ID to filename; do not publish customer images to this public repository. The current app does not retain original uploaded files after a request, so those cannot be reconstructed from its history table.
+Alongside SQL, save an encrypted copy of the production environment, Auth redirect/provider/SMTP settings, Stripe webhook configuration, domain/DNS records, and the existing `supabase/email-templates/` configuration. Supabase SQL backups do not include Storage object bytes. Export buckets separately, including originals and outputs in `staging-images` after the v2 migration. Download legacy generated MNML images while their URLs still work, with an index from staging ID to filename; do not publish customer images to this public repository. Legacy staging did not retain original uploads.
 
 Repeat data backups after material customer-data changes and periodically. No recurring backup job has been configured by this change. Keep at least one copy and the decryption identity off-device. Test recovery into a separate empty project before treating a backup as usable.
 

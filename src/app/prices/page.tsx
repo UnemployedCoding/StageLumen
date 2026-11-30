@@ -3,9 +3,10 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, HelpCircle, ChevronDown, Flame, Sparkles, Eye, ArrowRight } from "lucide-react";
+import { Check, ChevronDown, Flame, Sparkles, Eye, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { PLANS } from "@/lib/plans";
 
 function PricingContent() {
   const router = useRouter();
@@ -15,10 +16,12 @@ function PricingContent() {
   const { t } = useLanguage();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const handlePlanClick = async (e: React.MouseEvent, planName: string) => {
     e.preventDefault();
     setLoadingPlan(planName);
+    setCheckoutError(null);
 
     const { data: { session } } = await supabase.auth.getSession();
 
@@ -34,10 +37,11 @@ function PricingContent() {
         body: JSON.stringify({ plan: planName.toLowerCase() }),
       });
 
-      const { url } = await response.json();
-      if (url) window.location.href = url;
+      const { url, error } = await response.json();
+      if (!response.ok || !url) throw new Error(error || "Could not open checkout. Please try again.");
+      window.location.assign(url);
     } catch (err) {
-      console.error(err);
+      setCheckoutError(err instanceof Error ? err.message : "Could not open checkout.");
       setLoadingPlan(null);
     }
   };
@@ -47,15 +51,16 @@ function PricingContent() {
     {
       name: "Base",
       description: t("pricing.baseDesc"),
-      credits: 25,
-      monthlyPrice: 19,
+      credits: PLANS.base.credits,
+      monthlyPrice: PLANS.base.monthlyPrice,
       features: [
-        "25 " + t("pricing.creditsPerMonth"),
+        PLANS.base.credits + " " + t("pricing.creditsPerMonth"),
         t("pricing.creditsReset"),
         t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.emailSupport"),
+        t("pricing.creditRule"),
       ],
       cta: "Get Base",
       popular: false,
@@ -63,14 +68,16 @@ function PricingContent() {
     {
       name: "Pro",
       description: t("pricing.proDesc"),
-      credits: 75,
-      monthlyPrice: 49,
+      credits: PLANS.pro.credits,
+      monthlyPrice: PLANS.pro.monthlyPrice,
       features: [
-        "75 " + t("pricing.creditsPerMonth"),
-        t("pricing.rollover60"),
+        PLANS.pro.credits + " " + t("pricing.creditsPerMonth"),
+        t("pricing.creditsReset"),
+        t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
+        t("pricing.creditRule"),
       ],
       cta: "Get Pro",
       popular: true,
@@ -78,15 +85,17 @@ function PricingContent() {
     {
       name: "Business",
       description: t("pricing.businessDesc"),
-      credits: 300,
-      monthlyPrice: 149,
+      credits: PLANS.business.credits,
+      monthlyPrice: PLANS.business.monthlyPrice,
       features: [
-        "300 " + t("pricing.creditsPerMonth"),
-        t("pricing.rollover60"),
+        PLANS.business.credits + " " + t("pricing.creditsPerMonth"),
+        t("pricing.creditsReset"),
+        t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
         t("pricing.bestValue"),
+        t("pricing.creditRule"),
       ],
       cta: "Get Business",
       popular: false,
@@ -137,6 +146,9 @@ function PricingContent() {
           <p className="text-sm font-semibold text-slate-500">
             {t("pricing.currencyNote")}
           </p>
+          <p className="text-sm text-slate-500">{t("pricing.creditExplanation")}</p>
+          <p className="text-xs text-slate-500">{t("pricing.existingSubscribers")}</p>
+          {checkoutError && <p role="alert" className="text-sm text-red-700">{checkoutError}</p>}
 
           {/* See demo button */}
           <div className="pt-2 flex items-center justify-center">
