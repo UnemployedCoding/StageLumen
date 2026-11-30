@@ -57,7 +57,6 @@ function PricingContent() {
       features: [
         PLANS.base.credits + " " + t("pricing.creditsPerMonth"),
         t("pricing.creditsReset"),
-        t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.emailSupport"),
@@ -75,7 +74,6 @@ function PricingContent() {
       features: [
         PLANS.pro.credits + " " + t("pricing.creditsPerMonth"),
         t("pricing.creditsReset"),
-        t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
@@ -93,7 +91,6 @@ function PricingContent() {
       features: [
         PLANS.business.credits + " " + t("pricing.creditsPerMonth"),
         t("pricing.creditsReset"),
-        t("pricing.noRollover"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
@@ -140,22 +137,23 @@ function PricingContent() {
         )}
 
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-primary tracking-tight">
+        <div className="text-center max-w-4xl mx-auto space-y-5">
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-primary tracking-tight text-balance">
             {t("pricing.title")}
           </h1>
-          <p className="text-slate-600 text-lg leading-relaxed">
+          <p className="mx-auto max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed text-balance">
             {t("pricing.subtitle")}
           </p>
-          <p className="text-sm font-semibold text-slate-500">
-            {t("pricing.currencyNote")}
-          </p>
-          <p className="text-sm text-slate-500">{t("pricing.creditExplanation")}</p>
-          <p className="text-xs text-slate-500">{t("pricing.existingSubscribers")}</p>
+          <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3.5 text-left shadow-sm sm:items-center sm:px-5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-accent">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="text-sm leading-6 text-slate-600">{t("pricing.creditExplanation")}</p>
+          </div>
           {checkoutError && <p role="alert" className="text-sm text-red-700">{checkoutError}</p>}
 
           {/* See demo button */}
-          <div className="pt-2 flex items-center justify-center">
+          <div className="pt-1 flex items-center justify-center">
             <Link
               href="/gallery"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-slate-200 text-slate-800 font-bold hover:border-accent hover:text-accent shadow-sm hover:shadow-md transition-all group cursor-pointer"
