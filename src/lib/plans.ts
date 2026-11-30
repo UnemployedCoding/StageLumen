@@ -1,10 +1,15 @@
 // Customer credits are StageLumen generations, not MNML's internal credits.
-export const PRICING_VERSION = "2026-11-30";
+export const PRICING_VERSION = "2026-11-30-aligned";
 export const PLANS = {
-  base: { name: "Base", monthlyPrice: 19, credits: 10 },
-  pro: { name: "Pro", monthlyPrice: 49, credits: 35 },
-  business: { name: "Business", monthlyPrice: 149, credits: 120 },
+  base: { name: "Basic", monthlyPrice: 29, credits: 60 },
+  pro: { name: "Pro", monthlyPrice: 99, credits: 200 },
+  business: { name: "Enterprise", monthlyPrice: 299, credits: 900 },
 } as const;
+const PREVIOUS_PLANS = {
+  base: { monthlyPrice: 19, credits: 10 },
+  pro: { monthlyPrice: 49, credits: 35 },
+  business: { monthlyPrice: 149, credits: 120 },
+};
 export type PlanId = keyof typeof PLANS;
 export function isPlanId(value: unknown): value is PlanId {
   return typeof value === "string" && Object.hasOwn(PLANS, value);
@@ -31,13 +36,14 @@ export function entitlementForPrice(price: {
   const legacy = LEGACY_PRICES[price.id];
   if (legacy) return { ...legacy, version: "legacy" };
   const plan = price.metadata.plan;
-  if (price.metadata.pricing_version !== PRICING_VERSION || !isPlanId(plan)) {
+  const version = price.metadata.pricing_version;
+  if (![PRICING_VERSION, "2026-11-30"].includes(version) || !isPlanId(plan)) {
     throw new Error("Unrecognised subscription price");
   }
-  const offer = PLANS[plan];
+  const offer = version === PRICING_VERSION ? PLANS[plan] : PREVIOUS_PLANS[plan];
   if (price.currency !== "aud" || price.unit_amount !== offer.monthlyPrice * 100 ||
       price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {
     throw new Error("Subscription price does not match the published offer");
   }
-  return { plan, credits: offer.credits, version: PRICING_VERSION };
+  return { plan, credits: offer.credits, version };
 }

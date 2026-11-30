@@ -49,7 +49,8 @@ function PricingContent() {
   // Pricing plans definition
   const plans = [
     {
-      name: "Base",
+      id: "base",
+      name: PLANS.base.name,
       description: t("pricing.baseDesc"),
       credits: PLANS.base.credits,
       monthlyPrice: PLANS.base.monthlyPrice,
@@ -66,7 +67,8 @@ function PricingContent() {
       popular: false,
     },
     {
-      name: "Pro",
+      id: "pro",
+      name: PLANS.pro.name,
       description: t("pricing.proDesc"),
       credits: PLANS.pro.credits,
       monthlyPrice: PLANS.pro.monthlyPrice,
@@ -83,7 +85,8 @@ function PricingContent() {
       popular: true,
     },
     {
-      name: "Business",
+      id: "business",
+      name: PLANS.business.name,
       description: t("pricing.businessDesc"),
       credits: PLANS.business.credits,
       monthlyPrice: PLANS.business.monthlyPrice,
@@ -226,15 +229,15 @@ function PricingContent() {
                 </div>
 
                 <button
-                  onClick={(e) => handlePlanClick(e, plan.name)}
-                  disabled={loadingPlan === plan.name}
+                  onClick={(e) => handlePlanClick(e, plan.id)}
+                  disabled={loadingPlan === plan.id}
                   className={`mt-10 block w-full rounded-2xl py-4 text-center text-sm font-bold transition-all ${
                     plan.popular
                       ? "bg-gradient-to-b from-accent to-[#ef6000] hover:to-accent text-white shadow-xl shadow-orange-500/20"
                       : "bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/10"
-                  } ${loadingPlan === plan.name ? 'opacity-70 cursor-wait' : ''}`}
+                  } ${loadingPlan === plan.id ? 'opacity-70 cursor-wait' : ''}`}
                 >
-                  {loadingPlan === plan.name ? t("pricing.processing") : t("pricing.subscribe")}
+                  {loadingPlan === plan.id ? t("pricing.processing") : t("pricing.subscribe")}
                 </button>
               </div>
               </div>

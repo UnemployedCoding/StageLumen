@@ -1,4 +1,4 @@
-export const MNML_ENGINE = "v4.6-ultra";
+export const MNML_ENGINE = "v4.5-fast";
 export const MNML_BASE_URL = "https://api.mnml.ai/v2";
 // Leave room for multipart fields under Vercel's default 4.5 MB request limit.
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -43,7 +43,7 @@ export async function startRender(key: string, requestId: string, image: Blob, p
   form.set("prompt", prompt);
   form.set("aspect_ratio", "auto");
   form.set("count", "1");
-  // v4.6 interior no longer has the v1 photoreal/geometry controls. RAW keeps
+  // v4.5 Fast supports RAW in interior and landscape modes. RAW keeps
   // the preservation brief intact instead of applying a new CGI camera/style.
   form.set("settings", JSON.stringify({ renderStyle: "raw" }));
   const data = await request("/renders", key, {

@@ -1,5 +1,10 @@
 # MNML v2 rollout
 
+Current engine: `v4.5-fast` (US$0.099/render), selected after the Ultra launch.
+New paid plans are Basic A$29/60, Pro A$99/200 and Enterprise A$299/900.
+Both earlier pricing versions retain their purchased entitlements.
+
+
 ## Verification on 30 November 2026
 
 - All five locally configured MNML keys authenticated on v2 and each had enough
@@ -35,11 +40,11 @@
 ## Implementation
 
 The new server uses `POST https://api.mnml.ai/v2/renders` with
-`engine=v4.6-ultra`, `mode=interior` (or `landscape` for Outdoor), the source photo,
+`engine=v4.5-fast`, `mode=interior` (or `landscape` for Outdoor), the source photo,
 an architecture-preservation prompt, `aspect_ratio=auto` and `count=1`.
-The v4.6 interior API does not accept the old top-level `render_style=photoreal`
+The v4.5 Fast interior API does not accept the old top-level `render_style=photoreal`
 or `geometry=precise` controls. `settings.renderStyle=raw` sends the preservation
-brief as written. [Engine controls](https://developers.mnml.ai/docs/models/v4-6-ultra).
+brief as written. [Engine controls](https://developers.mnml.ai/docs/models/v4-5-fast).
 
 The app starts a persistent job and polls `GET /api/stage?job_id=…`; the server
 uses `GET /v2/jobs/{id}`. A browser retry reuses its UUID and MNML idempotency key

@@ -2,7 +2,7 @@
 
 StageLumen turns empty-room photos into furnished images for real estate agents
 and property photographers. It uses Next.js 16, React 19, Tailwind 4, Supabase
-Auth/database/Storage, Stripe and MNML v4.6 Ultra.
+Auth/database/Storage, Stripe and MNML v4.5 Fast.
 
 ## Local setup
 
@@ -18,15 +18,15 @@ Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
 ## Staging and pricing
 
-Staging uses `POST https://api.mnml.ai/v2/renders` with `engine=v4.6-ultra`,
+Staging uses `POST https://api.mnml.ai/v2/renders` with `engine=v4.5-fast`,
 then polls `GET /v2/jobs/{id}`. The server accepts `MNML_API_KEY` or a
 comma-separated `MNML_API_KEYS` list. Retries reuse the same request and provider
 account. Confirmed failures refund one reserved customer credit. New originals
 and results are retained in private Supabase Storage and served to their owner.
 Generation time varies with the provider queue.
 
-New monthly subscriptions offer A$19 / 10 images, A$49 / 35 images and
-A$149 / 120 images. New Stripe prices are versioned and found/created at
+New monthly subscriptions offer A$29 / 60 images, A$99 / 200 images and
+A$299 / 900 images. New Stripe prices are versioned and found/created at
 checkout; old `STRIPE_PRICE_*_MONTHLY` settings are not used for new sales.
 Existing subscriptions are not automatically moved to the new offer.
 

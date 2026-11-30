@@ -3,8 +3,13 @@ import assert from 'node:assert/strict';
 import { entitlementForPrice, isPlanId, LEGACY_PRICES, PLANS, PRICING_VERSION } from '../src/lib/plans.ts';
 const price=(plan, overrides={})=>({id:'price_new',currency:'aud',unit_amount:PLANS[plan].monthlyPrice*100,recurring:{interval:'month',interval_count:1},metadata:{plan,pricing_version:PRICING_VERSION},...overrides});
 test('new plans grant the published allowances at the published amounts',()=>{
-  assert.deepEqual(Object.values(PLANS).map(p=>[p.monthlyPrice,p.credits]),[[19,10],[49,35],[149,120]]);
+  assert.deepEqual(Object.values(PLANS).map(p=>[p.monthlyPrice,p.credits]),[[29,60],[99,200],[299,900]]);
   for(const plan of Object.keys(PLANS))assert.equal(entitlementForPrice(price(plan)).credits,PLANS[plan].credits);
+});
+test('the previous Ultra launch offers keep their purchased credits',()=>{
+  for(const [plan,amount,credits] of [['base',1900,10],['pro',4900,35],['business',14900,120]]) {
+    assert.deepEqual(entitlementForPrice(price(plan,{unit_amount:amount,metadata:{plan,pricing_version:'2026-11-30'}})),{plan,credits,version:'2026-11-30'});
+  }
 });
 test('existing Stripe prices preserve legacy credits',()=>{
   for(const [id,entitlement] of Object.entries(LEGACY_PRICES)) {

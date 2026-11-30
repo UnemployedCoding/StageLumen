@@ -49,7 +49,7 @@ const translations: Record<Locale, Record<string, string>> = {
     // Stats Bar
     "stats.turnaroundVal": "Under 2min",
     "stats.turnaround": "Turnaround Time",
-    "stats.costVal": "From A$19",
+    "stats.costVal": "From A$29",
     "stats.cost": "Per Month",
     "stats.styles": "Design Styles",
     "stats.realistic": "Realistic Staging",
@@ -66,7 +66,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "features.card2.title": "Faster Listing Speeds",
     "features.card2.desc": "Upload your listing photos and receive fully furnished versions. Staging can take 1–2 minutes or longer, so please allow time for each image.",
     "features.card3.title": "Save Thousands of Dollars",
-    "features.card3.desc": "Physical staging can cost upwards of $2,000 per property. StageLumen stages your entire list starting at just A$19.",
+    "features.card3.desc": "Physical staging can cost upwards of $2,000 per property. StageLumen starts at A$29 per month, including 60 image generations.",
 
     // How It Works
     "howItWorks.title": "Staging In 3 Simple Steps",
@@ -111,11 +111,11 @@ const translations: Record<Locale, Record<string, string>> = {
     "faq.q4": "Which staging styles are available?",
     "faq.a4": "We support many design styles, including Modern, Scandinavian, Luxury, Midcentury, Coastal, Farmhouse, and Industrial.",
     "faq.q5": "Is there a free trial?",
-    "faq.a5": "We don't offer a free trial, but our plans start from as little as A$19/month with no long-term commitment. You can cancel anytime.",
+    "faq.a5": "We don't offer a free trial, but our plans start from as little as A$29/month with no long-term commitment. You can cancel anytime.",
 
     // Final CTA
     "cta.title": "Ready to Stun Your Home Buyers?",
-    "cta.subtitle": "Virtual Staging by AI. Get realistic furnished room photos in minutes. Starting at just A$19/month.",
+    "cta.subtitle": "Virtual Staging by AI. Get realistic furnished room photos in minutes. Starting at just A$29/month.",
     "cta.getStarted": "Get Started",
     "cta.viewPricing": "View Pricing Plans",
     "cta.turnaround": "1–2 minutes or longer",
@@ -162,8 +162,8 @@ const translations: Record<Locale, Record<string, string>> = {
     // Pricing Page
     "pricing.noPlanNotice": "Please choose a subscription plan below to access your staging dashboard.",
     "pricing.seeDemo": "See live staging demo & gallery",
-    "pricing.title": "Simple, Transparent Pricing",
-    "pricing.subtitle": "Choose the plan that fits your staging needs. No hidden fees, cancel anytime.",
+    "pricing.title": "Virtual Staging Plans and Pricing",
+    "pricing.subtitle": "Monthly image allowances for agents, photographers and property teams. Choose your plan and cancel anytime.",
     "pricing.popular": "Most Popular",
     "pricing.perMonth": "/mo",
     "pricing.photosMonth": "credits/month",
@@ -175,13 +175,13 @@ const translations: Record<Locale, Record<string, string>> = {
     "pricing.creditExplanation": "Each completed image uses 1 credit. Generating another style or variation uses another credit. Failed generations return the reserved credit. Downloads are free.",
     "pricing.existingSubscribers": "These allowances apply to new subscriptions. Existing subscribers keep their purchased allowance.",
     "pricing.processing": "Processing...",
-    "pricing.baseDesc": "Perfect for trying out the platform.",
-    "pricing.proDesc": "Best for active real estate professionals.",
-    "pricing.businessDesc": "For agencies & high-volume users.",
+    "pricing.baseDesc": "For independent agents staging a few homes each month.",
+    "pricing.proDesc": "For photographers who need furnished images throughout the week.",
+    "pricing.businessDesc": "For property teams producing staging images at scale.",
     "pricing.bestValue": "Best value for regular staging",
-    "pricing.base": "Base",
+    "pricing.base": "Basic",
     "pricing.pro": "Pro",
-    "pricing.business": "Business",
+    "pricing.business": "Enterprise",
     "pricing.creditsPerMonth": "credits per month",
     "pricing.creditsReset": "Credits reset monthly",
     "pricing.noRollover": "No rollover",
@@ -202,7 +202,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "pricing.faq.q3": "Do you offer annual discounts?",
     "pricing.faq.a3": "We currently offer monthly billing only. This gives you maximum flexibility to adjust your plan as needed without long-term commitments.",
     "pricing.faq.q4": "Is there a free trial?",
-    "pricing.faq.a4": "We don't currently offer a free trial, but our Base plan starts at just A$19/month with no long-term commitment required.",
+    "pricing.faq.a4": "We don't currently offer a free trial, but our Basic plan starts at A$29/month with no long-term commitment required.",
 
     // Login Page
     "login.createAccount": "Create your account",
@@ -366,7 +366,7 @@ const translations: Record<Locale, Record<string, string>> = {
     // Stats Bar
     "stats.turnaroundVal": "Moins de 2min",
     "stats.turnaround": "Délai de génération",
-    "stats.costVal": "Dès 19 $ AUD",
+    "stats.costVal": "Dès 29 $ AUD",
     "stats.cost": "Par mois",
     "stats.styles": "Styles de décoration",
     "stats.realistic": "Rendu ultra-réaliste",
@@ -383,7 +383,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "features.card2.title": "Publiez vos annonces plus vite",
     "features.card2.desc": "Importez vos photos et obtenez des pièces entièrement meublées. Prévoyez 1 à 2 minutes ou plus par image.",
     "features.card3.title": "Économisez des milliers d'euros",
-    "features.card3.desc": "La location de mobilier physique dépasse souvent 2 000 $ par bien. StageLumen met en valeur toutes vos annonces dès seulement 19 $ AUD par mois.",
+    "features.card3.desc": "La location de mobilier physique dépasse souvent 2 000 $ par bien. StageLumen propose 60 générations d’images pour 29 $ AUD par mois.",
 
     // How It Works
     "howItWorks.title": "Le home staging en 3 étapes simples",
@@ -428,11 +428,11 @@ const translations: Record<Locale, Record<string, string>> = {
     "faq.q4": "Quels styles de décoration sont proposés ?",
     "faq.a4": "Nous proposons de nombreux styles : Moderne, Scandinave, Luxe, Mid-century, Bord de mer, Campagne chic et Industriel.",
     "faq.q5": "Y a-t-il un engagement de durée ?",
-    "faq.a5": "Aucun. Nos forfaits démarrent à seulement 19 $ AUD/mois sans engagement à long terme. Vous pouvez annuler votre abonnement à tout moment en 1 clic.",
+    "faq.a5": "Aucun. Nos forfaits démarrent à seulement 29 $ AUD/mois sans engagement à long terme. Vous pouvez annuler votre abonnement à tout moment en 1 clic.",
 
     // Final CTA
     "cta.title": "Prêt à sublimer vos annonces immobilières ?",
-    "cta.subtitle": "Offrez à vos mandats une mise en valeur exceptionnelle. Des visuels professionnels dès 19 $ AUD/mois.",
+    "cta.subtitle": "Offrez à vos mandats une mise en valeur exceptionnelle. Des visuels professionnels dès 29 $ AUD/mois.",
     "cta.getStarted": "Commencer maintenant",
     "cta.viewPricing": "Voir les forfaits",
     "cta.turnaround": "1 à 2 minutes ou plus",
@@ -492,13 +492,13 @@ const translations: Record<Locale, Record<string, string>> = {
     "pricing.creditExplanation": "Chaque image générée utilise 1 crédit. Un autre style ou une autre variation utilise un nouveau crédit. Une génération échouée restitue le crédit réservé. Les téléchargements sont gratuits.",
     "pricing.existingSubscribers": "Ces quotas concernent les nouveaux abonnements. Les abonnés existants conservent leur quota acheté.",
     "pricing.processing": "Traitement en cours…",
-    "pricing.baseDesc": "Idéal pour découvrir la plateforme.",
-    "pricing.proDesc": "Recommandé pour les agents immobiliers actifs.",
-    "pricing.businessDesc": "Pour les agences et gros volumes.",
+    "pricing.baseDesc": "Pour les agents indépendants qui mettent en valeur quelques biens chaque mois.",
+    "pricing.proDesc": "Pour les photographes qui créent régulièrement des images meublées.",
+    "pricing.businessDesc": "Pour les équipes immobilières ayant un volume important de photos.",
     "pricing.bestValue": "Le meilleur tarif pour un usage régulier",
-    "pricing.base": "Base",
+    "pricing.base": "Basic",
     "pricing.pro": "Pro",
-    "pricing.business": "Business",
+    "pricing.business": "Enterprise",
     "pricing.creditsPerMonth": "crédits par mois",
     "pricing.creditsReset": "Crédits renouvelés chaque mois",
     "pricing.noRollover": "Pas de report des crédits",
@@ -519,7 +519,7 @@ const translations: Record<Locale, Record<string, string>> = {
     "pricing.faq.q3": "Proposez-vous des forfaits annuels ?",
     "pricing.faq.a3": "Nous privilégions actuellement la facturation mensuelle sans engagement, afin de vous offrir une flexibilité maximale adaptée à la saisonnalité de vos mandats.",
     "pricing.faq.q4": "Y a-t-il un engagement de durée ?",
-    "pricing.faq.a4": "Aucun engagement. Notre forfait de démarrage est accessible dès 19 $ AUD/mois et vous pouvez vous désabonner en 1 clic quand vous le souhaitez.",
+    "pricing.faq.a4": "Aucun engagement. Notre forfait de démarrage est accessible dès 29 $ AUD/mois et vous pouvez vous désabonner en 1 clic quand vous le souhaitez.",
 
     // Login Page
     "login.createAccount": "Créer votre compte",
