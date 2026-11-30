@@ -56,7 +56,6 @@ function PricingContent() {
       monthlyPrice: PLANS.base.monthlyPrice,
       features: [
         PLANS.base.credits + " " + t("pricing.creditsPerMonth"),
-        t("pricing.creditsReset"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.emailSupport"),
@@ -73,7 +72,6 @@ function PricingContent() {
       monthlyPrice: PLANS.pro.monthlyPrice,
       features: [
         PLANS.pro.credits + " " + t("pricing.creditsPerMonth"),
-        t("pricing.creditsReset"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
@@ -90,7 +88,6 @@ function PricingContent() {
       monthlyPrice: PLANS.business.monthlyPrice,
       features: [
         PLANS.business.credits + " " + t("pricing.creditsPerMonth"),
-        t("pricing.creditsReset"),
         t("pricing.allStyles"),
         t("pricing.hdDownloads"),
         t("pricing.prioritySupport"),
