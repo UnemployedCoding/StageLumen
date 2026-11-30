@@ -111,7 +111,7 @@ export default function Navbar() {
             </Link>
 
             {/* Navigation links (always visible on sm+) */}
-            <nav className="hidden sm:flex items-center gap-4 lg:gap-7 shrink-0">
+            <nav className="hidden lg:flex items-center gap-4 lg:gap-7 shrink-0">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -130,7 +130,7 @@ export default function Navbar() {
           </div>
 
           {/* Right: Actions (Language, See Demo, Sign In, Subscribe, Dashboard, Sign Out) */}
-          <div className="hidden sm:flex items-center gap-2.5 lg:gap-4 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 lg:gap-4 shrink-0">
             {/* Language Switcher */}
             <div className="relative shrink-0" ref={langMenuRef}>
               <button
@@ -250,7 +250,7 @@ export default function Navbar() {
           </div>
 
           {/* Small Mobile Only trigger (< sm / 640px) */}
-          <div className="flex sm:hidden items-center gap-2 shrink-0">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <button
               onClick={() => { setLocale(locale === "en" ? "fr" : "en"); }}
               className="flex items-center gap-1 rounded-full border border-slate-200 px-2 py-1 text-xs font-bold text-slate-600 hover:border-accent hover:text-accent transition-all cursor-pointer"
@@ -270,7 +270,7 @@ export default function Navbar() {
 
       {/* Small Mobile Menu Drawer (< sm) */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-6 space-y-4 shadow-xl">
+        <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-6 space-y-4 shadow-xl">
           <div className="space-y-1">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;

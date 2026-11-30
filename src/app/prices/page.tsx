@@ -163,19 +163,19 @@ function PricingContent() {
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-md lg:max-w-6xl mx-auto">
           {plans.map((plan) => {
             const price = plan.monthlyPrice;
             const ratePerCredit = (Math.round((price / plan.credits + Number.EPSILON) * 100) / 100).toFixed(2);
             return (
-              <div key={plan.name} className={`relative flex flex-col h-full ${plan.popular ? "md:-translate-y-2 z-10" : ""}`}>
+              <div key={plan.name} className={`relative flex min-w-0 flex-col h-full ${plan.popular ? "lg:-translate-y-2 z-10" : ""}`}>
                 {plan.popular && (
                   <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
                     <div className="absolute -inset-[50%] bg-[conic-gradient(from_0deg_at_50%_50%,#FF6500_0%,#fff0e5_50%,#FF6500_100%)] animate-[spin_6s_linear_infinite]" />
                   </div>
                 )}
               <div
-                className={`relative flex flex-col h-full flex-grow p-8 sm:p-10 bg-white transition-all duration-300 ${
+                className={`relative flex min-w-0 flex-col h-full flex-grow p-6 sm:p-8 xl:p-10 bg-white transition-all duration-300 ${
                   plan.popular
                     ? "rounded-[calc(2rem-2px)] m-[2px] shadow-[0_20px_50px_-12px_rgba(249,115,22,0.25)]"
                     : "rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-slate-200/50"
@@ -196,7 +196,7 @@ function PricingContent() {
                     {plan.description}
                   </p>
                   <div className="pt-4 pb-2">
-                    <div className="flex items-baseline gap-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
                       <span className="text-4xl font-semibold text-primary tracking-tight">A${price}</span>
                       <span className="text-sm text-slate-500 font-medium uppercase tracking-wider">{t("pricing.perMonth")}</span>
                     </div>
@@ -204,9 +204,9 @@ function PricingContent() {
                   </div>
                   
                   <div className={`rounded-2xl p-5 mt-6 border ${plan.popular ? 'bg-orange-50/50 border-orange-100' : 'bg-slate-50/80 border-slate-100'}`}>
-                    <div className="flex justify-between items-center">
-                       <span className={`text-3xl font-black ${plan.popular ? 'text-accent' : 'text-slate-800'}`}>{plan.credits}</span>
-                       <span className={`text-sm font-bold ${plan.popular ? 'text-orange-900/60' : 'text-slate-500'}`}>{t("pricing.photosMonth")}</span>
+                    <div className="flex flex-col items-center gap-1.5 text-center">
+                       <span className={`text-4xl font-black leading-none tabular-nums ${plan.popular ? 'text-accent' : 'text-slate-800'}`}>{plan.credits}</span>
+                       <span className={`text-sm font-bold leading-relaxed ${plan.popular ? 'text-orange-900/60' : 'text-slate-500'}`}>{t("pricing.photosMonth")}</span>
                     </div>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ function PricingContent() {
                   <ul className="space-y-4 text-sm text-slate-600 font-medium">
                     {plan.features.map((feat, i) => (
                       <li key={i} className="flex items-start gap-3">
-                        <div className={`mt-0.5 rounded-full p-0.5 ${plan.popular ? 'bg-orange-100 text-accent' : 'bg-emerald-50 text-emerald-500'}`}>
+                        <div className={`mt-0.5 shrink-0 rounded-full p-0.5 ${plan.popular ? 'bg-orange-100 text-accent' : 'bg-emerald-50 text-emerald-500'}`}>
                           <Check className="h-3.5 w-3.5" strokeWidth={3} />
                         </div>
                         <span className="leading-tight">{feat}</span>
