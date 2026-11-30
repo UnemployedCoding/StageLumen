@@ -247,8 +247,12 @@ function PricingContent() {
           <div className="grid sm:grid-cols-2 gap-6">
             {["one", "reset", "failure", "download"].map(topic => (
               <article key={topic} className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-3">
-                <Check className="h-5 w-5 text-accent" aria-hidden="true" />
-                <h3 className="font-bold text-lg text-primary">{t(`pricing.usage.${topic}Title`)}</h3>
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-50 text-accent">
+                    <Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+                  </span>
+                  <h3 className="min-w-0 font-bold text-lg leading-7 text-primary">{t(`pricing.usage.${topic}Title`)}</h3>
+                </div>
                 <p className="text-sm leading-relaxed text-slate-600">{t(`pricing.usage.${topic}Body`)}</p>
               </article>
             ))}
