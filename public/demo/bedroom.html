@@ -77,6 +77,17 @@
       </div>
       <input class="range" type="range" min="0" max="100" value="50" aria-label="Kitchen comparison. Drag or use arrow keys to reveal the original kitchen." aria-valuetext="50% original, 50% staged">
     </div>
+    <div class="stage" role="group" aria-label="Living room before and after virtual staging">
+      <img src="/demo/living-room-preview-after.png" alt="Virtually staged living room" width="2048" height="1360" loading="lazy" decoding="async" draggable="false">
+      <img class="before" src="/demo/living-room-preview-before.jpg" alt="Original living room" width="3965" height="2643" loading="lazy" decoding="async" draggable="false">
+      <div class="line" aria-hidden="true"></div>
+      <div class="knob" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>
+        </svg>
+      </div>
+      <input class="range" type="range" min="0" max="100" value="50" aria-label="Living room comparison. Drag or use arrow keys to reveal the original living room." aria-valuetext="50% original, 50% staged">
+    </div>
   </main>
   <script>
     document.querySelectorAll('.stage').forEach(stage => {
@@ -97,12 +108,12 @@
         dragging = true;
         slider.setPointerCapture(event.pointerId);
         move(event);
-    });
-    slider.addEventListener('pointermove', event => { if (dragging) move(event); });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      slider.addEventListener(event, () => { dragging = false; });
-    }
-    update();
+      });
+      slider.addEventListener('pointermove', event => { if (dragging) move(event); });
+      for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        slider.addEventListener(event, () => { dragging = false; });
+      }
+      update();
     });
   </script>
 </body>
