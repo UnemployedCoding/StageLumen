@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>StageLumen | Bedroom transformation</title>
+  <title>StageLumen | Staging transformations</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <style>
     * { box-sizing: border-box; }
@@ -16,6 +16,7 @@
     .brand span span { color: #ff6500; }
     .brand:focus-visible { outline: 3px solid #ff6500; outline-offset: 6px; }
     .stage { --split: 50%; position: relative; width: 100%; max-width: calc((100svh - 104px) * 2048 / 1360); aspect-ratio: 2048 / 1360; margin: 0 auto; overflow: hidden; border-radius: 8px; background: #e5e5e5; isolation: isolate; }
+    .stage + .stage { margin-top: 24px; }
     .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-select: none; }
     .before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
     .line { position: absolute; inset-block: 0; left: var(--split); width: 2px; transform: translateX(-50%); background: white; pointer-events: none; }
@@ -30,6 +31,7 @@
       .brand { font-size: 20px; gap: 8px; }
       .brand img { width: 30px; height: 30px; }
       .stage { max-width: calc((100svh - 84px) * 2048 / 1360); border-radius: 6px; }
+      .stage + .stage { margin-top: 16px; }
       .knob { width: 40px; height: 40px; }
     }
   </style>
@@ -53,32 +55,55 @@
       </div>
       <input class="range" id="slider" type="range" min="0" max="100" value="50" aria-label="Before and after comparison. Drag or use arrow keys to reveal the original bedroom." aria-valuetext="50% original, 50% staged">
     </div>
+    <div class="stage" role="group" aria-label="Reverse bedroom view before and after virtual staging">
+      <img src="/demo/bedroom-reverse-preview-after.png" alt="Virtually staged bedroom from the reverse view" width="2048" height="1360" loading="lazy" decoding="async" draggable="false">
+      <img class="before" src="/demo/bedroom-reverse-preview-before.jpg" alt="Original empty bedroom from the reverse view" width="3968" height="2643" loading="lazy" decoding="async" draggable="false">
+      <div class="line" aria-hidden="true"></div>
+      <div class="knob" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>
+        </svg>
+      </div>
+      <input class="range" type="range" min="0" max="100" value="50" aria-label="Reverse bedroom comparison. Drag or use arrow keys to reveal the original room." aria-valuetext="50% original, 50% staged">
+    </div>
+    <div class="stage" role="group" aria-label="Kitchen before and after virtual staging">
+      <img src="/demo/kitchen-preview-after.png" alt="Virtually staged kitchen" width="2048" height="1360" loading="lazy" decoding="async" draggable="false">
+      <img class="before" src="/demo/kitchen-preview-before.jpg" alt="Original kitchen" width="3965" height="2643" loading="lazy" decoding="async" draggable="false">
+      <div class="line" aria-hidden="true"></div>
+      <div class="knob" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>
+        </svg>
+      </div>
+      <input class="range" type="range" min="0" max="100" value="50" aria-label="Kitchen comparison. Drag or use arrow keys to reveal the original kitchen." aria-valuetext="50% original, 50% staged">
+    </div>
   </main>
   <script>
-    const slider = document.getElementById('slider');
-    const stage = document.getElementById('stage');
-    function update() {
-      const value = Number(slider.value);
-      stage.style.setProperty('--split', value + '%');
-      slider.setAttribute('aria-valuetext', value + '% original, ' + (100 - value) + '% staged');
-    }
-    slider.addEventListener('input', update);
-    let dragging = false;
-    function move(event) {
-      const bounds = stage.getBoundingClientRect();
-      slider.value = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
-      update();
-    }
-    slider.addEventListener('pointerdown', event => {
-      dragging = true;
-      slider.setPointerCapture(event.pointerId);
-      move(event);
+    document.querySelectorAll('.stage').forEach(stage => {
+      const slider = stage.querySelector('.range');
+      function update() {
+        const value = Number(slider.value);
+        stage.style.setProperty('--split', value + '%');
+        slider.setAttribute('aria-valuetext', value + '% original, ' + (100 - value) + '% staged');
+      }
+      slider.addEventListener('input', update);
+      let dragging = false;
+      function move(event) {
+        const bounds = stage.getBoundingClientRect();
+        slider.value = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
+        update();
+      }
+      slider.addEventListener('pointerdown', event => {
+        dragging = true;
+        slider.setPointerCapture(event.pointerId);
+        move(event);
     });
     slider.addEventListener('pointermove', event => { if (dragging) move(event); });
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       slider.addEventListener(event, () => { dragging = false; });
     }
     update();
+    });
   </script>
 </body>
 </html>
