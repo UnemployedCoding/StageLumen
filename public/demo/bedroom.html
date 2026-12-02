@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>StageLumen | Bedroom transformation</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fafafa; color: #0b192c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 1440px; min-height: 100svh; margin: auto; padding: 0 24px 24px; }
+    header { height: 80px; display: flex; align-items: center; justify-content: center; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 22px; font-weight: 700; letter-spacing: -.7px; border-radius: 4px; }
+    .brand img { width: 32px; height: 32px; }
+    .brand span span { color: #ff6500; }
+    .brand:focus-visible { outline: 3px solid #ff6500; outline-offset: 6px; }
+    .stage { --split: 50%; position: relative; width: 100%; max-width: calc((100svh - 104px) * 2048 / 1360); aspect-ratio: 2048 / 1360; margin: 0 auto; overflow: hidden; border-radius: 8px; background: #e5e5e5; isolation: isolate; }
+    .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-select: none; }
+    .before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+    .line { position: absolute; inset-block: 0; left: var(--split); width: 2px; transform: translateX(-50%); background: white; pointer-events: none; }
+    .knob { position: absolute; top: 50%; left: var(--split); transform: translate(-50%, -50%); width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: white; box-shadow: 0 2px 12px #0003; pointer-events: none; }
+    .range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; appearance: none; -webkit-appearance: none; background: transparent; }
+    .range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 1px; height: 1px; background: transparent; }
+    .range::-moz-range-thumb { width: 1px; height: 1px; border: 0; background: transparent; }
+    .stage:has(.range:focus-visible) { outline: 3px solid #ff6500; outline-offset: 4px; }
+    @media (max-width: 600px) {
+      main { padding: 0 12px 16px; }
+      header { height: 68px; }
+      .brand { font-size: 20px; gap: 8px; }
+      .brand img { width: 30px; height: 30px; }
+      .stage { max-width: calc((100svh - 84px) * 2048 / 1360); border-radius: 6px; }
+      .knob { width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="https://www.stagelumen.com/" aria-label="StageLumen home">
+        <img src="/logo.svg" alt="" width="32" height="32">
+        <span>Stage<span>Lumen</span></span>
+      </a>
+    </header>
+    <div class="stage" id="stage" role="group" aria-label="Bedroom before and after virtual staging">
+      <img src="/demo/bedroom-preview-after.jpg" alt="Virtually staged bedroom" width="2048" height="1360" fetchpriority="high" draggable="false">
+      <img class="before" src="/demo/bedroom-preview-before.jpg" alt="Original empty bedroom" width="2048" height="1360" fetchpriority="high" draggable="false">
+      <div class="line" aria-hidden="true"></div>
+      <div class="knob" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>
+        </svg>
+      </div>
+      <input class="range" id="slider" type="range" min="0" max="100" value="50" aria-label="Before and after comparison. Drag or use arrow keys to reveal the original bedroom." aria-valuetext="50% original, 50% staged">
+    </div>
+  </main>
+  <script>
+    const slider = document.getElementById('slider');
+    const stage = document.getElementById('stage');
+    function update() {
+      const value = Number(slider.value);
+      stage.style.setProperty('--split', value + '%');
+      slider.setAttribute('aria-valuetext', value + '% original, ' + (100 - value) + '% staged');
+    }
+    slider.addEventListener('input', update);
+    let dragging = false;
+    function move(event) {
+      const bounds = stage.getBoundingClientRect();
+      slider.value = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
+      update();
+    }
+    slider.addEventListener('pointerdown', event => {
+      dragging = true;
+      slider.setPointerCapture(event.pointerId);
+      move(event);
+    });
+    slider.addEventListener('pointermove', event => { if (dragging) move(event); });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      slider.addEventListener(event, () => { dragging = false; });
+    }
+    update();
+  </script>
+</body>
+</html>
