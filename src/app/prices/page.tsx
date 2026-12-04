@@ -47,19 +47,19 @@ function PricingContent() {
 
   return (
     <div className="min-h-screen bg-white pb-20">
-      <section className="bg-primary page-top-spacing pb-28 text-white">
+      <section className="bg-slate-50 page-top-spacing pb-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {searchParams.get("no_plan") === "true" && <p className="mb-8 rounded-xl border border-white/20 bg-white/10 p-4 text-center" role="status">{copy.noPlan}</p>}
-          <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-white/90"><ShieldCheck className="h-4 w-4 text-orange-300" aria-hidden="true" />{copy.cancel}</p>
+          {searchParams.get("no_plan") === "true" && <p className="mb-8 rounded-xl border border-slate-200 bg-white p-4 text-center text-slate-700" role="status">{copy.noPlan}</p>}
+          <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-slate-600"><ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />{copy.cancel}</p>
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{copy.title}</h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-300">{copy.subtitle}</p>
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{copy.title}</h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">{copy.subtitle}</p>
             </div>
-            <div className="inline-flex w-fit flex-wrap gap-1 rounded-full bg-white/10 p-1.5" role="group" aria-label={locale === "fr" ? "Période de facturation" : "Billing period"}>
+            <div className="inline-flex w-fit flex-wrap gap-1 rounded-full border border-slate-200 bg-white p-1.5" role="group" aria-label={locale === "fr" ? "Période de facturation" : "Billing period"}>
               {(["monthly", "yearly"] as const).map(period => (
                 <button key={period} type="button" aria-pressed={billing === period} onClick={() => setBilling(period)} disabled={loadingPlan !== null}
-                  className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${billing === period ? "bg-white text-primary shadow-sm" : "text-white hover:bg-white/10"}`}>
+                  className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${billing === period ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>
                   {copy[period]}{period === "yearly" && <span className="rounded-full bg-orange-100 px-2.5 py-1 text-sm text-orange-900">{copy.discount}</span>}
                 </button>
               ))}
