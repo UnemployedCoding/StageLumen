@@ -47,7 +47,7 @@ function PricingContent() {
 
   return (
     <div className="min-h-screen bg-white pb-20">
-      <section className="bg-slate-50 page-top-spacing pb-28">
+      <section className="bg-white page-top-spacing pb-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {searchParams.get("no_plan") === "true" && <p className="mb-8 rounded-xl border border-slate-200 bg-white p-4 text-center text-slate-700" role="status">{copy.noPlan}</p>}
           <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-slate-600"><ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />{copy.cancel}</p>
@@ -80,7 +80,7 @@ function PricingContent() {
             return (
               <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 ${popular ? "pricing-popular-card border-transparent shadow-[0_16px_40px_-20px_rgba(255,101,0,0.4)]" : "border-slate-200 shadow-sm"}`}>
                 {popular && <span className="absolute -top-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-gradient-to-r from-accent to-orange-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-orange-500/25"><Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />{copy.popular}</span>}
-                <div className="flex flex-col rounded-[1.25rem] bg-slate-100 p-4 pt-5">
+                <div className="flex flex-col rounded-[1.25rem] bg-white p-4 pt-5">
                   <h2 className="text-xl font-bold tracking-tight text-primary">{offer.name}</h2>
                   <p className="mt-2 min-h-16 text-sm leading-5 text-slate-600">{copy.descriptions[id]}</p>
                   <div className="my-4 flex min-h-16 flex-wrap items-baseline content-center gap-x-2 gap-y-1 text-primary" aria-live={id === "business" ? "polite" : "off"}>
