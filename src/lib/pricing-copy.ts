@@ -9,6 +9,13 @@ export const pricingCopy = {
     allowance: "One render creates one image. A new style or variation uses another render. Downloads are unlimited and do not use your allowance.",
     features: ["Unlimited downloads", "Every available room type and style", "Full-resolution image downloads", "No watermark", "Private image history", "Email support"],
     priority: "Priority email support", failure: "Failed generations restore your render",
+    benefitLabels: { base: "Start with the essentials", standard: "More room for regular listings", pro: "Built for a busy listing schedule", business: "Scale your property photography" },
+    benefits: {
+      base: ["6 staging renders every month", "Try different styles within your allowance", "All available room types and design styles", "Full-resolution images with no watermark", "Unlimited downloads of completed images", "Email support"],
+      standard: ["Everything in Basic, with 20 renders a month", "Over 3× the Basic render allowance", "Stage more rooms across your listings", "Explore more furniture styles and variations", "Revisit and download saved images", "Failed generations return your render", "Email support"],
+      pro: ["Everything in Standard, with 60 renders a month", "3× the Standard render allowance", "More capacity for a steady flow of listings", "Create alternative looks for each property", "Same full-resolution output on every render", "Private history of your completed staging", "Unlimited downloads with no watermark", "Priority email support"],
+      business: ["Everything in Professional, with 500 renders a month", "Over 8× the Professional render allowance", "Our lowest price per render at full use", "Plan for a high volume of property photos", "Use your allowance across multiple listings", "All available room types and design styles", "Full-resolution, watermark-free downloads", "Private image history for returning to results", "Priority email support for your staging needs"],
+    },
     faqLabel: "FAQ", faqTitle: "Your pricing questions, answered", contact: "Still have a question?", contactLink: "Get in touch",
     noPlan: "Choose a plan to start staging in your dashboard.",
     faqs: [
@@ -33,6 +40,13 @@ export const pricingCopy = {
     allowance: "Un rendu crée une image. Chaque nouveau style ou variante utilise un autre rendu. Les téléchargements sont illimités et ne consomment aucun rendu.",
     features: ["Téléchargements illimités", "Tous les types de pièces et styles disponibles", "Images en pleine résolution", "Sans filigrane", "Historique privé des images", "Assistance par e-mail"],
     priority: "Assistance prioritaire par e-mail", failure: "Rendu restitué en cas d’échec",
+    benefitLabels: { base: "Commencez avec l’essentiel", standard: "Pour vos annonces régulières", pro: "Pour un rythme de publication soutenu", business: "Passez à un volume supérieur" },
+    benefits: {
+      base: ["6 rendus de staging chaque mois", "Essayez différents styles dans votre quota", "Tous les types de pièces et styles disponibles", "Images en pleine résolution, sans filigrane", "Téléchargements illimités des images terminées", "Assistance par e-mail"],
+      standard: ["Tout Basic, avec 20 rendus par mois", "Plus de 3 fois le quota Basic", "Meublez davantage de pièces et de biens", "Explorez plus de styles et de variantes", "Retrouvez et téléchargez vos images enregistrées", "Rendu restitué en cas d’échec", "Assistance par e-mail"],
+      pro: ["Tout Standard, avec 60 rendus par mois", "3 fois le quota Standard", "Plus de capacité pour des annonces régulières", "Créez plusieurs ambiances pour chaque bien", "La même pleine résolution pour chaque rendu", "Historique privé de vos images terminées", "Téléchargements illimités sans filigrane", "Assistance prioritaire par e-mail"],
+      business: ["Tout Professional, avec 500 rendus par mois", "Plus de 8 fois le quota Professional", "Notre meilleur prix par rendu à pleine utilisation", "Prévoyez un volume élevé de photos immobilières", "Utilisez votre quota sur plusieurs annonces", "Tous les types de pièces et styles disponibles", "Téléchargements en pleine résolution sans filigrane", "Historique privé pour retrouver vos résultats", "Assistance prioritaire pour vos besoins de staging"],
+    },
     faqLabel: "FAQ", faqTitle: "Vos questions sur les tarifs", contact: "Une autre question ?", contactLink: "Contactez-nous",
     noPlan: "Choisissez une formule pour accéder à votre tableau de bord.",
     faqs: [

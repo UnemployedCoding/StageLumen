@@ -76,11 +76,11 @@ function PricingContent() {
             const popular = id === "pro";
             const price = billing === "yearly" ? offer.yearlyMonthlyPrice : offer.monthlyPrice;
             const rate = (price / offer.credits).toLocaleString(locale === "fr" ? "fr-FR" : "en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const features = [...copy.features.slice(0, 5), id === "pro" || id === "business" ? copy.priority : copy.features[5], copy.failure];
+            const features = copy.benefits[id];
             return (
               <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 ${popular ? "pricing-popular-card border-transparent shadow-[0_16px_40px_-20px_rgba(255,101,0,0.4)]" : "border-slate-200 shadow-sm"}`}>
                 {popular && <span className="absolute -top-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-gradient-to-r from-accent to-orange-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-orange-500/25"><Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />{copy.popular}</span>}
-                <div className="flex flex-1 flex-col rounded-[1.25rem] bg-slate-100 p-4 pt-5">
+                <div className="flex flex-col rounded-[1.25rem] bg-slate-100 p-4 pt-5">
                   <h2 className="text-xl font-bold tracking-tight text-primary">{offer.name}</h2>
                   <p className="mt-2 min-h-16 text-sm leading-5 text-slate-600">{copy.descriptions[id]}</p>
                   <div className="my-4 flex min-h-16 flex-wrap items-baseline content-center gap-x-2 gap-y-1 text-primary" aria-live={id === "business" ? "polite" : "off"}>
@@ -101,9 +101,12 @@ function PricingContent() {
                   <button type="button" onClick={() => choosePlan(id)} disabled={loadingPlan !== null}
                     className="mt-3 min-h-11 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60">{loadingPlan === id ? copy.processing : copy.choose}</button>
                 </div>
-                <ul className="space-y-4 px-4 py-6 text-sm leading-6 text-slate-700">
-                  {features.map(feature => <li key={feature} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /><span>{feature}</span></li>)}
-                </ul>
+                <div className="flex-1 px-4 py-6">
+                  <p className="mb-5 min-h-10 text-sm font-semibold leading-5 text-primary">{copy.benefitLabels[id]}</p>
+                  <ul className="space-y-4 text-sm leading-6 text-slate-700">
+                    {features.map((feature, index) => <li key={feature} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /><span className={index < 2 ? "font-semibold text-primary" : undefined}>{feature}</span></li>)}
+                  </ul>
+                </div>
               </article>
             );
           })}
