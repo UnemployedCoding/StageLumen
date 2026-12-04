@@ -26,7 +26,7 @@ and results are retained in private Supabase Storage and served to their owner.
 Generation time varies with the provider queue.
 
 New monthly subscriptions offer Basic A$39 / 6 renders, Standard A$55 / 20,
-Professional A$119 / 60 and Enterprise A$379 / 500 (adjustable 150–10,000).
+Professional A$119 / 60 and Enterprise A$379 / 500.
 Yearly billing charges twelve discounted months upfront with monthly allowance
 refreshes. See [current pricing](docs/PRICING-REFERENCE-AUD.md).
 New Stripe prices are versioned and found/created at

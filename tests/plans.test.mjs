@@ -5,7 +5,7 @@ const price=(plan, overrides={},billing='monthly',credits=PLANS[plan].credits)=>
   const offer=planOffer(plan,credits);
   return {id:'price_new',currency:'aud',unit_amount:(billing==='yearly'?offer.yearlyMonthlyPrice*12:offer.monthlyPrice)*100,recurring:{interval:billing==='yearly'?'year':'month',interval_count:1},metadata:{plan,billing,render_allowance:String(credits),pricing_version:PRICING_VERSION},...overrides};
 };
-test('all monthly and yearly prices grant exactly the published monthly allowance',()=>{
+test('fixed plans and previously provisioned volumes retain their exact monthly allowance',()=>{
   assert.deepEqual(Object.values(PLANS).map(p=>[p.monthlyPrice,p.yearlyMonthlyPrice,p.credits]),[[39,25,6],[55,29,20],[119,59,60],[379,349,500]]);
   for(const plan of Object.keys(PLANS))for(const billing of ['monthly','yearly']) {
     assert.equal(entitlementForPrice(price(plan,{},billing)).credits,PLANS[plan].credits);

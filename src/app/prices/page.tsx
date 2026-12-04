@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { ENTERPRISE_TIERS, PLANS, planOffer, type Billing, type PlanId } from "@/lib/plans";
+import { PLANS, planOffer, type Billing, type PlanId } from "@/lib/plans";
 import { pricingCopy } from "@/lib/pricing-copy";
 
 function PricingContent() {
@@ -15,7 +15,6 @@ function PricingContent() {
   const { locale } = useLanguage();
   const copy = pricingCopy[locale];
   const [billing, setBilling] = useState<Billing>("monthly");
-  const [enterpriseTier, setEnterpriseTier] = useState(1);
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const money = (amount: number) => `A$${amount.toLocaleString(locale === "fr" ? "fr-FR" : "en-AU")}`;
@@ -23,7 +22,7 @@ function PricingContent() {
   async function choosePlan(plan: PlanId) {
     setLoadingPlan(plan);
     setCheckoutError(null);
-    const credits = plan === "business" ? ENTERPRISE_TIERS[enterpriseTier].credits : PLANS[plan].credits;
+    const credits = PLANS[plan].credits;
     try {
       const supabase = createClient();
       const { data: { session }, error: authError } = await supabase.auth.getSession();
@@ -73,7 +72,7 @@ function PricingContent() {
         {checkoutError && <p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{checkoutError}</p>}
         <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(PLANS) as PlanId[]).map(id => {
-            const offer = planOffer(id, id === "business" ? ENTERPRISE_TIERS[enterpriseTier].credits : undefined);
+            const offer = planOffer(id);
             const popular = id === "pro";
             const price = billing === "yearly" ? offer.yearlyMonthlyPrice : offer.monthlyPrice;
             const rate = (price / offer.credits).toLocaleString(locale === "fr" ? "fr-FR" : "en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -93,12 +92,8 @@ function PricingContent() {
                   <div className="mt-4 min-h-14 text-sm leading-6 text-slate-600">
                     {billing === "yearly" ? <p>{copy.yearlyTotal}: <strong className="text-primary">{money(price * 12)}</strong></p> : <><p>{copy.monthlyTotal}: {money(price)}</p><button type="button" className="underline decoration-slate-400 underline-offset-4 hover:text-primary" onClick={() => setBilling("yearly")} disabled={loadingPlan !== null}>{money(offer.yearlyMonthlyPrice)}/{locale === "fr" ? "mois" : "mo"} {copy.yearlyHint}</button></>}
                   </div>
-                  {id === "business" && <div className="my-5 space-y-3">
-                    <label htmlFor="enterprise-volume" className="block text-sm font-medium text-slate-700">{copy.more}</label>
-                    <input id="enterprise-volume" type="range" min="0" max={ENTERPRISE_TIERS.length - 1} step="1" value={enterpriseTier} onChange={event => setEnterpriseTier(Number(event.target.value))} disabled={loadingPlan !== null} aria-valuetext={`${offer.credits} ${copy.renders}`} className="h-6 w-full cursor-pointer accent-accent" />
-                  </div>}
                   <button type="button" onClick={() => choosePlan(id)} disabled={loadingPlan !== null}
-                    className={`mt-auto min-h-14 w-full rounded-xl px-4 py-4 text-base font-bold text-white transition-colors disabled:cursor-wait disabled:opacity-60 ${popular ? "bg-accent hover:bg-orange-600" : "bg-primary hover:bg-slate-700"}`}>{loadingPlan === id ? copy.processing : copy.choose}</button>
+                    className={`mt-6 min-h-14 w-full rounded-xl px-4 py-4 text-base font-bold text-white transition-colors disabled:cursor-wait disabled:opacity-60 ${popular ? "bg-accent hover:bg-orange-600" : "bg-primary hover:bg-slate-700"}`}>{loadingPlan === id ? copy.processing : copy.choose}</button>
                 </div>
                 <ul className="space-y-5 px-4 py-7 text-base leading-6 text-slate-700">
                   {features.map(feature => <li key={feature} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /><span>{feature}</span></li>)}

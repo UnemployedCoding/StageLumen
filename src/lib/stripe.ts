@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { invoicePaysCurrentPeriod, monthlyAllowanceEnd } from "@/lib/billing-period";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { entitlementForPrice, isPlanId, planOffer, stripePriceConfiguration, isBilling, PRICING_VERSION, type Billing, type PlanId } from "@/lib/plans";
+import { entitlementForPrice, isPlanId, PLANS, planOffer, stripePriceConfiguration, isBilling, PRICING_VERSION, type Billing, type PlanId } from "@/lib/plans";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2026-05-27.dahlia",
@@ -10,7 +10,8 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 // Versioned lookup keys prevent the new website ever selling an old allowance.
 // Creates a separate price on first use. Existing subscriptions are untouched.
 export async function getStripePriceId(plan: PlanId, billing: Billing = "monthly", credits?: number): Promise<string> {
-  const offer = planOffer(plan, credits);
+  if (credits !== undefined && credits !== PLANS[plan].credits) throw new Error("Choose the published render allowance");
+  const offer = planOffer(plan);
   const configuration = stripePriceConfiguration(plan, billing, credits);
   const lookupKey = configuration.lookup_key;
   const existing = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
@@ -31,7 +32,8 @@ export async function createCheckoutSession({ userId, userEmail, plan, origin, b
   const normalizedPlan = plan.toLowerCase();
   if (!isPlanId(normalizedPlan)) throw new Error("Invalid subscription plan");
   if (!isBilling(billing)) throw new Error("Invalid billing period");
-  planOffer(normalizedPlan, credits);
+  if (credits !== undefined && credits !== PLANS[normalizedPlan].credits) throw new Error("Choose the published render allowance");
+  planOffer(normalizedPlan);
   const db = createAdminClient();
   const returnOrigin = new URL(process.env.NEXT_PUBLIC_APP_URL || origin).origin;
   // Do not accidentally stack multiple monthly subscriptions for one user.
