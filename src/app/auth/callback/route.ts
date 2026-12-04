@@ -1,3 +1,4 @@
+import { isBilling } from "@/lib/plans";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createCheckoutSession } from "@/lib/stripe";
@@ -32,6 +33,8 @@ export async function GET(request: Request) {
             userId: user.id,
             userEmail: user.email,
             plan,
+            billing: isBilling(searchParams.get("billing")) ? searchParams.get("billing") as "monthly" | "yearly" : "monthly",
+            credits: searchParams.has("credits") ? Number(searchParams.get("credits")) : undefined,
             origin,
           });
 

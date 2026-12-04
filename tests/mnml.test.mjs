@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MNML_ENGINE, MnmlError, outputImageUrl, readRender, stagingPrompt, startRender } from '../src/lib/mnml.ts';
 
-assert.equal(MNML_ENGINE, 'v4.5-fast');
+assert.equal(MNML_ENGINE, 'v4.6-ultra');
 
 test('v2 submits one paid render with a stable idempotency key and supported controls', async t => {
   t.mock.method(globalThis, 'fetch', async (url, init) => {

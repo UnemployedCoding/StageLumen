@@ -1,32 +1,8 @@
 import { NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
+import { stripe, grantPaidSubscription } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { entitlementForPrice } from "@/lib/plans";
-import { invoicePaysCurrentPeriod } from "@/lib/billing-period";
 import type Stripe from "stripe";
-
-async function grant(sub: Stripe.Subscription, invoice: Stripe.Invoice, suppliedUserId?: string) {
-  if (sub.status !== "active" || !invoicePaysCurrentPeriod(invoice, sub)) return;
-  const item = sub.items.data[0];
-  if (!item || sub.items.data.length !== 1) throw new Error("Unsupported subscription items");
-  const entitlement = entitlementForPrice(item.price);
-  const db = createAdminClient();
-  let userId = sub.metadata.supabase_user_id || suppliedUserId;
-  if (!userId) {
-    const { data, error } = await db.from("subscriptions").select("user_id")
-      .eq("stripe_subscription_id", sub.id).maybeSingle();
-    if (error) throw error;
-    userId = data?.user_id;
-  }
-  if (!userId) throw new Error("Subscription has no associated user");
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const { error } = await db.rpc("grant_subscription_credits", {
-    p_user_id: userId, p_subscription_id: sub.id, p_customer_id: customerId,
-    p_plan: entitlement.plan, p_credits: entitlement.credits,
-    p_period_end: new Date(item.current_period_end * 1000).toISOString(), p_version: entitlement.version,
-  });
-  if (error) throw error;
-}
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
@@ -45,7 +21,7 @@ export async function POST(request: Request) {
           const id = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
           const sub = await stripe.subscriptions.retrieve(id);
           const invoice = session.invoice || sub.latest_invoice;
-          if (invoice) await grant(sub, typeof invoice === "string" ? await stripe.invoices.retrieve(invoice) : invoice,
+          if (invoice) await grantPaidSubscription(sub, typeof invoice === "string" ? await stripe.invoices.retrieve(invoice) : invoice,
             session.metadata?.supabase_user_id);
         }
         break;
@@ -57,7 +33,7 @@ export async function POST(request: Request) {
         const subscription = invoice.parent?.subscription_details?.subscription;
         if (subscription && ["subscription_create", "subscription_cycle"].includes(invoice.billing_reason || "")) {
           const id = typeof subscription === "string" ? subscription : subscription.id;
-          await grant(await stripe.subscriptions.retrieve(id), invoice);
+          await grantPaidSubscription(await stripe.subscriptions.retrieve(id), invoice);
         }
         break;
       }

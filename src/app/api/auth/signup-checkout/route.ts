@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createCheckoutSession } from "@/lib/stripe";
-import { isPlanId } from "@/lib/plans";
+import { isPlanId, isBilling, planOffer } from "@/lib/plans";
 
 const supabaseAdmin = createAdminClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -10,14 +10,16 @@ const supabaseAdmin = createAdminClient(
 
 export async function POST(request: Request) {
   try {
-    const { name, email, password, plan } = await request.json();
+    const { name, email, password, plan, billing = "monthly", credits } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
     }
 
     const normalizedPlan = typeof plan === "string" ? plan.toLowerCase() : "pro";
-    if (!isPlanId(normalizedPlan)) return NextResponse.json({ error: "Choose a valid plan" }, { status: 400 });
+    if (!isPlanId(normalizedPlan) || !isBilling(billing)) return NextResponse.json({ error: "Choose a valid plan" }, { status: 400 });
+
+    planOffer(normalizedPlan, credits);
 
     // 1. Create or get user using Supabase Admin (bypasses email rate limits)
 
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
     const session = await createCheckoutSession({
       userId,
       userEmail: email,
-      plan: normalizedPlan,
+      plan: normalizedPlan, billing, credits,
       origin,
     });
 

@@ -21,3 +21,17 @@ test('only the paid matching subscription period and price can grant credits', (
     assert.equal(invoicePaysCurrentPeriod(changed,sub),false);
   }
 });
+
+test('annual allowances reset on anchored monthly boundaries, without rollover or expired access', async () => {
+  const {monthlyAllowanceEnd}=await import('../src/lib/billing-period.ts');
+  const sec=value=>Date.parse(value)/1000;
+  const start=sec('2028-01-31T13:15:00Z'),end=sec('2029-01-31T13:15:00Z');
+  const boundary=now=>monthlyAllowanceEnd(start,end,sec(now));
+  assert.equal(boundary('2028-01-31T13:15:00Z'),sec('2028-02-29T13:15:00Z'));
+  assert.equal(boundary('2028-02-29T13:15:00Z'),sec('2028-03-31T13:15:00Z'));
+  assert.equal(boundary('2028-04-30T13:15:00Z'),sec('2028-05-31T13:15:00Z'));
+  assert.equal(boundary('2028-11-02T00:00:00Z'),sec('2028-11-30T13:15:00Z'));
+  assert.equal(boundary('2029-01-30T00:00:00Z'),end);
+  assert.equal(boundary('2028-01-31T13:14:59Z'),null);
+  assert.equal(boundary('2029-01-31T13:15:00Z'),null);
+});

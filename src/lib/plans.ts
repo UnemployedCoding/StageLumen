@@ -1,10 +1,51 @@
 // Customer credits are StageLumen generations, not MNML's internal credits.
-export const PRICING_VERSION = "2026-11-30-basic39";
+export const PRICING_VERSION = "2026-12-04-reference-aud";
+// USD reference prices converted at approximately A$1.51 and rounded for retail.
 export const PLANS = {
-  base: { name: "Basic", monthlyPrice: 39, credits: 60 },
-  pro: { name: "Pro", monthlyPrice: 99, credits: 200 },
-  business: { name: "Enterprise", monthlyPrice: 299, credits: 900 },
+  base: { name: "Basic", monthlyPrice: 39, yearlyMonthlyPrice: 25, credits: 6 },
+  standard: { name: "Standard", monthlyPrice: 55, yearlyMonthlyPrice: 29, credits: 20 },
+  pro: { name: "Professional", monthlyPrice: 119, yearlyMonthlyPrice: 59, credits: 60 },
+  business: { name: "Enterprise", monthlyPrice: 379, yearlyMonthlyPrice: 349, credits: 500 },
 } as const;
+export const ENTERPRISE_TIERS = [
+  { credits: 150, monthlyPrice: 209, yearlyMonthlyPrice: 119 },
+  { credits: 500, monthlyPrice: 379, yearlyMonthlyPrice: 349 },
+  { credits: 1000, monthlyPrice: 749, yearlyMonthlyPrice: 659 },
+  { credits: 2000, monthlyPrice: 1479, yearlyMonthlyPrice: 1329 },
+  { credits: 5000, monthlyPrice: 3469, yearlyMonthlyPrice: 3019 },
+  { credits: 7500, monthlyPrice: 4979, yearlyMonthlyPrice: 4529 },
+  { credits: 10000, monthlyPrice: 6339, yearlyMonthlyPrice: 6039 },
+] as const;
+export type Billing = "monthly" | "yearly";
+export function isBilling(value: unknown): value is Billing {
+  return value === "monthly" || value === "yearly";
+}
+export function planOffer(plan: PlanId, credits?: number) {
+  if (plan !== "business") {
+    if (credits !== undefined && credits !== PLANS[plan].credits) throw new Error("Invalid render allowance");
+    return PLANS[plan];
+  }
+  const tier = ENTERPRISE_TIERS.find(t => t.credits === (credits ?? PLANS.business.credits));
+  if (!tier) throw new Error("Invalid Enterprise allowance");
+  return { name: PLANS.business.name, ...tier };
+}
+// Shared by checkout and catalog provisioning so the advertised offer cannot drift.
+export function stripePriceConfiguration(plan: PlanId, billing: Billing, credits?: number) {
+  const offer = planOffer(plan, credits);
+  return {
+    currency: "aud", unit_amount: (billing === "yearly" ? offer.yearlyMonthlyPrice * 12 : offer.monthlyPrice) * 100,
+    recurring: { interval: billing === "yearly" ? "year" as const : "month" as const },
+    lookup_key: `stagelumen_${PRICING_VERSION}_${plan}_${offer.credits}_aud_${billing}`,
+    tax_behavior: "inclusive" as const,
+    product_data: { name: `StageLumen ${offer.name} — ${offer.credits} renders/month`, metadata: { pricing_version: PRICING_VERSION } },
+    metadata: { plan, billing, render_allowance: String(offer.credits), pricing_version: PRICING_VERSION },
+  };
+}
+const BASIC39_PLANS = {
+  base: { monthlyPrice: 39, credits: 60 },
+  pro: { monthlyPrice: 99, credits: 200 },
+  business: { monthlyPrice: 299, credits: 900 },
+};
 const PREVIOUS_PLANS = {
   base: { monthlyPrice: 19, credits: 10 },
   pro: { monthlyPrice: 49, credits: 35 },
@@ -42,10 +83,22 @@ export function entitlementForPrice(price: {
   if (legacy) return { ...legacy, version: "legacy" };
   const plan = price.metadata.plan;
   const version = price.metadata.pricing_version;
-  if (![PRICING_VERSION, "2026-11-30-aligned", "2026-11-30"].includes(version) || !isPlanId(plan)) {
+  if (!isPlanId(plan)) throw new Error("Unrecognised subscription price");
+  if (version === PRICING_VERSION) {
+    const credits = Number(price.metadata.render_allowance);
+    const offer = planOffer(plan, credits);
+    const billing = price.metadata.billing;
+    if (!isBilling(billing) || price.currency !== "aud" ||
+        price.unit_amount !== (billing === "yearly" ? offer.yearlyMonthlyPrice * 12 : offer.monthlyPrice) * 100 ||
+        price.recurring?.interval !== (billing === "yearly" ? "year" : "month") || price.recurring.interval_count !== 1) {
+      throw new Error("Subscription price does not match the published offer");
+    }
+    return { plan, credits: offer.credits, version };
+  }
+  if (plan === "standard" || !["2026-11-30-basic39", "2026-11-30-aligned", "2026-11-30"].includes(version)) {
     throw new Error("Unrecognised subscription price");
   }
-  const offer = version === PRICING_VERSION ? PLANS[plan]
+  const offer = version === "2026-11-30-basic39" ? BASIC39_PLANS[plan]
     : version === "2026-11-30-aligned" ? ALIGNED_PLANS[plan] : PREVIOUS_PLANS[plan];
   if (price.currency !== "aud" || price.unit_amount !== offer.monthlyPrice * 100 ||
       price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {

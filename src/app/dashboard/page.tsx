@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import GalleryDragSlider from "@/components/GalleryDragSlider";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { PLANS, isPlanId } from "@/lib/plans";
 import { pendingStaging, stageImage } from "@/lib/staging-client";
 
 const ROOM_TYPES = [
@@ -85,12 +86,11 @@ export default function DashboardPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       setUserEmail(user.email ?? null);
-      const { data } = await supabase
-        .from("profiles")
-        .select("credits_remaining")
-        .eq("id", user.id)
-        .single();
-      if (data) setCredits(data.credits_remaining);
+      const allowance = await fetch("/api/allowance", { cache: "no-store" });
+      if (allowance.ok) {
+        const data = await allowance.json();
+        setCredits(data.credits_remaining);
+      }
       if (pendingStaging()?.submitted) {
         setStagingState("loading");
         timerRef.current = setInterval(() => setElapsed(p => p + 1), 1000);
@@ -478,7 +478,7 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{t("dash.currentPlan")}</p>
-                    <p className="text-xl font-extrabold text-primary capitalize mt-1">{subscription.plan}</p>
+                    <p className="text-xl font-extrabold text-primary capitalize mt-1">{isPlanId(subscription.plan) ? PLANS[subscription.plan].name : subscription.plan}</p>
                   </div>
                   <span className="rounded-full bg-green-50 border border-green-100 px-3 py-1 text-xs font-bold text-green-700">{t("dash.active")}</span>
                 </div>

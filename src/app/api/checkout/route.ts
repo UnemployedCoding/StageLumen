@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createCheckoutSession } from "@/lib/stripe";
-import { isPlanId } from "@/lib/plans";
+import { isPlanId, isBilling } from "@/lib/plans";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const body = await request.json().catch(() => ({}));
-  const { plan } = body;
+  const { plan, billing = "monthly", credits } = body;
 
-  if (!isPlanId(plan)) {
+  if (!isPlanId(plan) || !isBilling(billing)) {
     return NextResponse.json({ error: "Choose a valid plan" }, { status: 400 });
   }
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const session = await createCheckoutSession({
       userId: user.id,
       userEmail: user.email,
-      plan,
+      plan, billing, credits,
       origin,
     });
 

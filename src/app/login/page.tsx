@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, EyeOff, ArrowLeft, User, Mail, Lock, MailCheck } from "lucide-react";
+import { PLANS, isPlanId } from "@/lib/plans";
 import LogoIcon from "@/components/LogoIcon";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -17,7 +18,9 @@ function LoginContent() {
 
   const isSignUpParam = searchParams.get("signUp") === "true";
   const selectedPlan = searchParams.get("plan") || (searchParams.get("checkout") === "true" ? "pro" : "");
-  const selectedBilling = searchParams.get("billing") || "";
+  const selectedBilling = searchParams.get("billing") || "monthly";
+  const selectedCredits = searchParams.get("credits");
+  const offerQuery = `plan=${encodeURIComponent(selectedPlan)}&billing=${encodeURIComponent(selectedBilling)}${selectedCredits ? `&credits=${encodeURIComponent(selectedCredits)}` : ""}`;
   const isCheckoutFlow = searchParams.get("checkout") === "true" || !!selectedPlan;
 
   // If coming with a plan to buy, default to Sign Up
@@ -45,6 +48,8 @@ function LoginContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan: plan.toLowerCase(),
+          billing: selectedBilling,
+          credits: selectedCredits ? Number(selectedCredits) : undefined,
           userId: userId || undefined,
           email: userEmail || undefined,
         }),
@@ -66,7 +71,7 @@ function LoginContent() {
     setError("");
     setMessage("");
 
-    const callbackQuery = selectedPlan ? `?plan=${encodeURIComponent(selectedPlan)}` : "";
+    const callbackQuery = selectedPlan ? `?${offerQuery}` : "";
     const redirectUrl =
       typeof window !== "undefined"
         ? `${window.location.origin}/auth/callback${callbackQuery}`
@@ -83,6 +88,8 @@ function LoginContent() {
               email,
               password,
               plan: selectedPlan || "pro",
+              billing: selectedBilling,
+              credits: selectedCredits ? Number(selectedCredits) : undefined,
             }),
           });
           const data = await res.json();
@@ -179,7 +186,7 @@ function LoginContent() {
   const handleGoogleSignIn = async () => {
     let callbackQuery = "";
     if (selectedPlan) {
-      callbackQuery = `?plan=${encodeURIComponent(selectedPlan)}`;
+      callbackQuery = `?${offerQuery}`;
     } else {
       const redirectParam = searchParams.get("redirect");
       if (redirectParam) callbackQuery = `?next=${encodeURIComponent(redirectParam)}`;
@@ -250,7 +257,7 @@ function LoginContent() {
               <div className="h-2 w-2 rounded-full bg-accent mt-1.5 shrink-0 animate-pulse" />
               <div>
                 <span className="font-semibold">Subscribing to: </span>
-                <span className="font-bold text-accent capitalize">{selectedPlan} Plan</span>
+                <span className="font-bold text-accent capitalize">{isPlanId(selectedPlan) ? PLANS[selectedPlan].name : selectedPlan} Plan</span>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {isSignUp
                     ? "Create your account to proceed straight to Stripe payment."

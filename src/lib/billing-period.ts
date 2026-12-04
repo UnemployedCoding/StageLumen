@@ -26,3 +26,20 @@ export function invoicePaysCurrentPeriod(invoice: PaidInvoice, subscription: {
       priceId === item.price.id;
   });
 }
+
+// Anchor every boundary to the original day, clamping short months (Jan 31 →
+// Feb 28 → Mar 31). No grants before payment starts or after paid access ends.
+export function monthlyAllowanceEnd(start: number, end: number, now = Date.now() / 1000): number | null {
+  if (now < start || now >= end) return null;
+  const anchor = new Date(start * 1000);
+  for (let month = 1; month <= 12; month++) {
+    const boundary = new Date(anchor);
+    boundary.setUTCDate(1);
+    boundary.setUTCMonth(anchor.getUTCMonth() + month);
+    const last = new Date(Date.UTC(boundary.getUTCFullYear(), boundary.getUTCMonth() + 1, 0)).getUTCDate();
+    boundary.setUTCDate(Math.min(anchor.getUTCDate(), last));
+    const seconds = Math.min(boundary.getTime() / 1000, end);
+    if (seconds > now) return seconds;
+  }
+  return null;
+}

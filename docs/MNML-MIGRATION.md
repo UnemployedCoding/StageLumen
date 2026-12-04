@@ -1,3 +1,7 @@
+> Current update (4 December 2026): the owner selected `v4.6-ultra` and the
+> four-plan monthly/yearly AUD offer in [PRICING-REFERENCE-AUD.md](PRICING-REFERENCE-AUD.md).
+> The v4.5 Fast rollout details below are historical.
+
 # MNML v2 rollout
 
 Current engine: `v4.5-fast` (US$0.099/render), selected after the Ultra launch.

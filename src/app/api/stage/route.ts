@@ -1,3 +1,4 @@
+import { refreshAnnualAllowance } from "@/lib/stripe";
 import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -123,6 +124,7 @@ export async function POST(request: Request) {
     const availableKeys = keys();
     const key = availableKeys[parseInt(hash(id).slice(0, 8), 16) % availableKeys.length];
     const db = createAdminClient();
+    await refreshAnnualAllowance(user.id);
     const reserved = await db.rpc("reserve_staging_job", {
       p_id: id, p_user_id: user.id, p_room_type: room, p_style: style,
       p_prompt: stagingPrompt(room, style), p_image_hash: hash(bytes), p_input_path: path, p_key_hash: hash(key),
