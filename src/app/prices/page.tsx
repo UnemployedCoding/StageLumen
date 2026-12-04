@@ -78,22 +78,28 @@ function PricingContent() {
             const rate = (price / offer.credits).toLocaleString(locale === "fr" ? "fr-FR" : "en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const features = [...copy.features.slice(0, 5), id === "pro" || id === "business" ? copy.priority : copy.features[5], copy.failure];
             return (
-              <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 shadow-sm ${popular ? "border-accent ring-1 ring-accent" : "border-slate-200"}`}>
+              <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 shadow-sm ${popular ? "border-[#b5f487] ring-1 ring-[#b5f487]" : "border-slate-200"}`}>
                 {popular && <span className="absolute -top-3.5 right-4 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-sm font-semibold text-primary shadow-sm">{copy.popular}</span>}
-                <div className={`flex flex-1 flex-col rounded-[1.25rem] p-4 pt-5 ${popular ? "bg-orange-100" : "bg-slate-100"}`}>
+                <div className={`flex flex-1 flex-col rounded-[1.25rem] p-4 pt-5 ${popular ? "bg-[#c9ffa4]" : "bg-slate-100"}`}>
                   <h2 className="text-xl font-bold tracking-tight text-primary">{offer.name}</h2>
                   <p className="mt-2 min-h-16 text-sm leading-5 text-slate-600">{copy.descriptions[id]}</p>
-                  <div className="my-4 flex min-h-14 flex-wrap items-baseline content-center gap-x-2 gap-y-1 text-primary" aria-live={id === "business" ? "polite" : "off"}>
-                    <span className="text-[2.5rem] font-medium leading-none tracking-tight tabular-nums">{offer.credits.toLocaleString(locale === "fr" ? "fr-FR" : "en-AU")}</span>
+                  <div className="my-4 flex min-h-16 flex-wrap items-baseline content-center gap-x-2 gap-y-1 text-primary" aria-live={id === "business" ? "polite" : "off"}>
+                    <span className="text-5xl font-semibold leading-none tracking-tight tabular-nums">{offer.credits.toLocaleString(locale === "fr" ? "fr-FR" : "en-AU")}</span>
                     <span className="text-sm">{copy.renders}</span>
                   </div>
                   <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm text-primary"><strong className="text-xl font-bold tabular-nums">{money(price)}</strong><span>{copy.perMonth}</span></p>
                   <p className="mt-2 text-sm text-slate-600">A${rate} {copy.perRender}</p>
-                  <div className="mt-4 flex min-h-10 items-center text-sm leading-5 text-slate-600">
-                    {billing === "yearly" ? <p>{copy.yearlyTotal}: <strong className="text-primary">{money(price * 12)}</strong></p> : <button type="button" className="text-left underline decoration-slate-400 underline-offset-4 hover:text-primary" onClick={() => setBilling("yearly")} disabled={loadingPlan !== null}>{money(offer.yearlyMonthlyPrice)}/{locale === "fr" ? "mois" : "mo"} {copy.yearlyHint}</button>}
+                  <div className="mt-5 flex items-center justify-center">
+                    {billing === "yearly" ? (
+                      <p className="flex min-h-11 w-full flex-wrap items-center justify-center gap-x-1 rounded-full bg-[#151a30] px-3 py-2 text-center text-xs leading-5 text-[#bdff91]">{copy.yearlyTotal}: <strong className="text-sm font-bold tabular-nums">{money(price * 12)}</strong></p>
+                    ) : (
+                      <button type="button" className="min-h-11 w-full rounded-full bg-[#151a30] px-3 py-2 text-center text-xs leading-5 text-[#bdff91] transition-colors hover:bg-[#252c47] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60" onClick={() => setBilling("yearly")} disabled={loadingPlan !== null}>
+                        {copy.yearlyOffer} <strong className="text-sm font-bold tabular-nums">{money(offer.yearlyMonthlyPrice)}</strong>/{locale === "fr" ? "mois" : "mo"} {copy.yearlyHint}
+                      </button>
+                    )}
                   </div>
                   <button type="button" onClick={() => choosePlan(id)} disabled={loadingPlan !== null}
-                    className={`mt-3 min-h-11 w-full rounded-xl px-4 py-3 text-sm font-semibold text-white transition-colors disabled:cursor-wait disabled:opacity-60 ${popular ? "bg-accent hover:bg-orange-600" : "bg-primary hover:bg-slate-700"}`}>{loadingPlan === id ? copy.processing : copy.choose}</button>
+                    className="mt-3 min-h-11 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60">{loadingPlan === id ? copy.processing : copy.choose}</button>
                 </div>
                 <ul className="space-y-4 px-4 py-6 text-sm leading-6 text-slate-700">
                   {features.map(feature => <li key={feature} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /><span>{feature}</span></li>)}
