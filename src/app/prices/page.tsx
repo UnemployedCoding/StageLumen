@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronDown, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, Flame, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { PLANS, planOffer, type Billing, type PlanId } from "@/lib/plans";
@@ -78,9 +78,9 @@ function PricingContent() {
             const rate = (price / offer.credits).toLocaleString(locale === "fr" ? "fr-FR" : "en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const features = [...copy.features.slice(0, 5), id === "pro" || id === "business" ? copy.priority : copy.features[5], copy.failure];
             return (
-              <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 shadow-sm ${popular ? "border-[#b5f487] ring-1 ring-[#b5f487]" : "border-slate-200"}`}>
-                {popular && <span className="absolute -top-3.5 right-4 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-sm font-semibold text-primary shadow-sm">{copy.popular}</span>}
-                <div className={`flex flex-1 flex-col rounded-[1.25rem] p-4 pt-5 ${popular ? "bg-[#c9ffa4]" : "bg-slate-100"}`}>
+              <article key={id} className={`relative flex min-w-0 flex-col rounded-[1.75rem] border bg-white p-2 ${popular ? "pricing-popular-card border-transparent shadow-[0_16px_40px_-20px_rgba(255,101,0,0.4)]" : "border-slate-200 shadow-sm"}`}>
+                {popular && <span className="absolute -top-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-gradient-to-r from-accent to-orange-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg shadow-orange-500/25"><Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />{copy.popular}</span>}
+                <div className="flex flex-1 flex-col rounded-[1.25rem] bg-slate-100 p-4 pt-5">
                   <h2 className="text-xl font-bold tracking-tight text-primary">{offer.name}</h2>
                   <p className="mt-2 min-h-16 text-sm leading-5 text-slate-600">{copy.descriptions[id]}</p>
                   <div className="my-4 flex min-h-16 flex-wrap items-baseline content-center gap-x-2 gap-y-1 text-primary" aria-live={id === "business" ? "polite" : "off"}>
